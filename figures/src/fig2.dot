@@ -1,0 +1,32 @@
+digraph G {
+  graph [rankdir=TB, fontname="Inter", nodesep=0.3, ranksep=0.3, pad=0.1, bgcolor="white"];
+  node  [shape=box, style="rounded,filled", fillcolor="#f4f7fb", color="#6b6b6b", fontname="Inter", fontsize=9, penwidth=0.8, margin="0.12,0.05"];
+  edge  [color="#6b6b6b", fontname="Inter", fontsize=8, penwidth=0.8, arrowsize=0.6];
+
+  tick [label="Every 0.1 s: read EKF position (x, y, z), attitude q,\nlatest marker pose t (camera frame)", fillcolor="white"];
+  vis [label="Marker detected\nin the last 0.5 s?", shape=diamond, style="filled", fillcolor="white", margin="0.02,0.02"];
+  seen [label="Marker seen\nearlier?", shape=diamond, style="filled", fillcolor="white", margin="0.02,0.02"];
+  err [label="Marker position in local frame:\np = (x, y, z) + R(q) · (R_oc · t + [0, 0, −0.1])\ne = horizontal distance to p"];
+  xy [label="x, y setpoint = current + clamp(0.7 · error, ±0.8 m)"];
+  cen [label="e < 0.15 m?", shape=diamond, style="filled", fillcolor="white", margin="0.02,0.02"];
+  down1 [label="z setpoint = z + 0.5 m\n(step down)", fillcolor="#eef6f1", color="#1baf7a"];
+  up1 [label="z setpoint = −5 m\n(absolute hold height)", fillcolor="#fff4ee", color="#eb6834"];
+  last [label="x, y setpoint = last marker position"];
+  low [label="z > −1 m?", shape=diamond, style="filled", fillcolor="white", margin="0.02,0.02"];
+  down2 [label="z setpoint = z + 0.5 m", fillcolor="#eef6f1", color="#1baf7a"];
+  up2 [label="z setpoint = −5 m", fillcolor="#fff4ee", color="#eb6834"];
+  home [label="x, y setpoint = 'home'\n(first position read), z = −5 m"];
+  landed [label="z > −0.1 m?", shape=diamond, style="filled", fillcolor="white", margin="0.02,0.02"];
+  pub [label="Publish TrajectorySetpoint", fillcolor="white"];
+  rel [label="Declare landed, release payload;\nRTL command after 5 s", fillcolor="#fff4ee", color="#eb6834"];
+
+  tick -> vis;
+  vis -> err [label=" yes"]; vis -> seen [label=" no"];
+  err -> xy -> cen;
+  cen -> down1 [label=" yes"]; cen -> up1 [label=" no"];
+  seen -> last [label=" yes"]; seen -> home [label=" no"];
+  last -> low; low -> down2 [label=" yes"]; low -> up2 [label=" no"];
+  {down1 up1 down2 up2 home} -> landed;
+  landed -> rel [label=" yes"]; landed -> pub [label=" no"];
+  {rank=same; down1; up1; down2; up2; home}
+}

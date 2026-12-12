@@ -1,0 +1,13 @@
+log,sd_card_name,boot_time_utc_us,duration_s,airborne_s,took_off,armed_by,modes,ended_by,failsafe,gcs_link_losses_s,gps_alt_at_rest_start_m,baro_alt_at_rest_start_m,max_climb_gps_m,max_climb_baro_m,ekf_ground_z_start_m,gps_sats_min,gps_eph_median_m,max_tilt_deg
+log_50_2026-8-8-17-36-38.ulg,11_35_46.ulg,1786188854647627,51.3,47.0,True,RC switch,STAB > ALTCTL > POSCTL > ALTCTL > STAB,Disarmed by RC switch,False,"[(34.6, 43.3)]",16.34,15.28,4.0,7.2,-0.36,15,0.86,61.4
+log_51_2026-8-8-17-49-06.ulg,11_49_06.ulg,1786188854684730,1.0,0.0,False,RC switch,STAB,Disarmed by RC switch,False,[],-0.21,13.65,0.0,0.2,16.25,15,0.8,0.4
+log_52_2026-8-8-17-50-10.ulg,11_50_06.ulg,1786188854659541,4.4,2.0,True,companion (external command),STAB > OFFBOARD,Disarmed by failsafe,True,[],-0.25,13.69,1.1,0.5,16.73,14,0.88,72.1
+log_53_2026-8-8-17-52-20.ulg,11_51_06.ulg,1786188854738924,74.6,69.8,True,companion (external command),OFFBOARD > POSCTL > OFFBOARD,Disarmed by landing,True,"[(18.2, 64.8)]",5.15,13.46,16.5,16.1,11.27,14,0.52,22.8
+log_54_2026-8-8-18-14-24.ulg,12_14_23.ulg,1786191150789380,1.0,0.0,False,RC switch,STAB,Disarmed by RC switch,False,[],22.6,17.84,0.1,0.0,-5.04,16,0.6,4.0
+log_55_2026-8-8-18-14-24.ulg,12_14_24.ulg,1786191150858075,0.9,0.0,False,RC switch,STAB,Disarmed by RC switch,False,[],22.72,17.36,0.0,0.3,-5.26,16,0.6,4.0
+log_56_2026-8-8-18-14-32.ulg,12_14_27.ulg,1786191150801365,5.8,1.6,True,RC switch,STAB,Disarmed by RC switch,False,[],22.73,17.46,0.2,0.3,-5.48,16,0.61,4.1
+log_57_2026-8-8-18-22-06.ulg,12_21_12.ulg,1786191150780383,54.3,51.3,True,RC switch,STAB > ALTCTL > POSCTL > ALTCTL > STAB,Disarmed by RC switch,False,[],21.03,16.21,6.6,5.3,-3.92,14,0.7,62.4
+log_58_2026-8-8-18-27-38.ulg,12_25_35.ulg,1786191150822238,124.0,113.8,True,RC switch,STAB > ALTCTL > POSCTL > ALTCTL > STAB,Disarmed by RC switch,False,"[(28.9, 33.6)]",13.35,15.0,5.2,6.0,3.62,14,0.59,57.3
+log_59_2026-8-8-18-31-42.ulg,12_31_41.ulg,1786191150852539,1.0,0.0,False,RC switch,STAB,Disarmed by RC switch,False,[],17.68,14.4,0.0,0.0,-1.99,16,0.75,2.6
+log_60_2026-8-8-18-38-40.ulg,12_38_34.ulg,1786191150850174,5.8,4.0,True,RC switch,STAB,Disarmed by RC switch,False,[],5.87,13.42,2.0,0.8,11.23,15,0.87,60.7
+log_61_2026-8-8-18-40-30.ulg,12_39_19.ulg,1786191150807998,71.8,69.4,True,RC switch,STAB > POSCTL > ALTCTL > STAB,Disarmed by RC switch,False,"[(43.7, 52.4)]",10.48,13.02,8.1,11.8,8.28,15,0.71,62.9

@@ -1,0 +1,45 @@
+digraph G {
+  graph [rankdir=TB, fontname="Inter", fontsize=10, nodesep=0.3, ranksep=0.35, pad=0.1, bgcolor="white", newrank=true, compound=true];
+  node  [shape=box, style="rounded,filled", fillcolor="#f4f7fb", color="#6b6b6b", fontname="Inter", fontsize=9, penwidth=0.8, margin="0.12,0.05"];
+  edge  [color="#6b6b6b", fontname="Inter", fontsize=8, penwidth=0.8, arrowsize=0.6];
+
+  marker [label="ArUco marker on the ground\nDICT_4X4_50, 0.5 m × 0.5 m", style="filled", fillcolor="white"];
+  cam [label="Logitech C270 USB webcam, facing down\n640 × 480, 38° × 29° field of view", fillcolor="#fff4ee", color="#eb6834"];
+  laptop [label="Laptop: SSH + tmux\n(starts and stops nodes)", fillcolor="white"];
+
+  subgraph cluster_pi {
+    label="Raspberry Pi 5 companion computer — ROS 2 Jazzy"; labeljust=l; fontname="Inter"; fontsize=9; color="#2a78d6"; style="rounded"; penwidth=0.9;
+    drv [label="camera driver\nimage + camera_info"];
+    det [label="aruco_d\nmarker pose → /aruco/pose"];
+    mc [label="mission_controller\n(lifecycle manager)"];
+    hold [label="takeoff_hold"];
+    land [label="aruco_landing\n10 Hz setpoints"];
+    bag [label="ros2 bag (MCAP)", fillcolor="white"];
+  }
+  subgraph cluster_fc {
+    label="Pixhawk 6C flight controller — PX4 v1.17.0"; labeljust=l; fontname="Inter"; fontsize=9; color="#2a78d6"; style="rounded"; penwidth=0.9;
+    ekf [label="EKF2 state estimator\nheight reference = GNSS; no rangefinder"];
+    ctl [label="offboard / position /\nattitude control"];
+    ulog [label="ULog (SD card)", fillcolor="white"];
+  }
+  sens [label="M9N GNSS (on mast), barometer,\nIMU, compass"];
+  esc [label="6 × 40 A ESCs + BCUBE 3508\n380 KV motors (hexarotor x)"];
+  esp [label="ESP32 + MG996R servo\n(payload release)", fillcolor="white"];
+  rc [label="RC transmitter (safety pilot)\nreceiver via PPM", fillcolor="white"];
+  gcs [label="QGroundControl\nvia SiK telemetry radio", fillcolor="white"];
+
+  {rank=same; marker; cam; laptop}
+  marker -> cam [style=dashed, label=" image"];
+  cam -> drv [label=" USB"];
+  laptop -> mc [style=dashed, label=" Wi-Fi"];
+  drv -> det -> land;
+  mc -> hold; mc -> land;
+  det -> bag [style=dotted, arrowhead=none];
+  land -> ctl [label=" uXRCE-DDS over UART (TELEM2):\n TrajectorySetpoint, OffboardControlMode"];
+  ekf -> land [style=dashed, label=" position, attitude, status"];
+  sens -> ekf;
+  ekf -> ctl; ekf -> ulog [style=dotted, arrowhead=none];
+  {rank=same; rc; gcs; esc}
+  ctl -> esc; rc -> ctl; gcs -> ctl [dir=both];
+  land -> esp [ltail=cluster_pi, label=" USB serial"];
+}

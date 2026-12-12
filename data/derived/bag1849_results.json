@@ -1,0 +1,693 @@
+{
+  "bag": "rosbag2_2026_08_26-18_49_01_0.mcap",
+  "duration_s": 755.9773540496826,
+  "message_counts": {
+    "/fmu/out/vehicle_attitude": 75591,
+    "/fmu/out/vehicle_local_position_v1": 37799,
+    "/fmu/out/vehicle_odometry": 75589,
+    "/fmu/out/vehicle_control_mode": 1506,
+    "/fmu/out/vehicle_status_v1": 1506,
+    "/camera/camera_info": 22668,
+    "/aruco/pose": 1468
+  },
+  "camera": {
+    "width": 640,
+    "height": 480,
+    "fx": 930.2371689635444,
+    "fy": 933.679510826245,
+    "hfov_deg": 37.96625940600372,
+    "vfov_deg": 28.831298446773285,
+    "distortion": [
+      0.06049551700665138,
+      -0.08104507654435064,
+      -0.0019009107506452493,
+      -0.002408197750436776,
+      0.0
+    ]
+  },
+  "ekf_ref": {
+    "ref_lat_1dp": 23.8,
+    "ref_lon_1dp": 90.4
+  },
+  "phases": [
+    {
+      "t_s": 0.4,
+      "armed": false,
+      "mode": "STAB",
+      "failsafe": false
+    },
+    {
+      "t_s": 224.1,
+      "armed": true,
+      "mode": "STAB",
+      "failsafe": false
+    },
+    {
+      "t_s": 225.6,
+      "armed": false,
+      "mode": "STAB",
+      "failsafe": false
+    },
+    {
+      "t_s": 262.6,
+      "armed": true,
+      "mode": "STAB",
+      "failsafe": false
+    },
+    {
+      "t_s": 276.1,
+      "armed": false,
+      "mode": "STAB",
+      "failsafe": false
+    },
+    {
+      "t_s": 304.5,
+      "armed": true,
+      "mode": "STAB",
+      "failsafe": false
+    },
+    {
+      "t_s": 317.2,
+      "armed": true,
+      "mode": "POSCTL",
+      "failsafe": false
+    },
+    {
+      "t_s": 330.3,
+      "armed": true,
+      "mode": "OFFBOARD",
+      "failsafe": false
+    },
+    {
+      "t_s": 658.0,
+      "armed": true,
+      "mode": "POSCTL",
+      "failsafe": true
+    },
+    {
+      "t_s": 721.4,
+      "armed": true,
+      "mode": "STAB",
+      "failsafe": false
+    },
+    {
+      "t_s": 731.9,
+      "armed": false,
+      "mode": "STAB",
+      "failsafe": false
+    }
+  ],
+  "image_stamp_vs_record_time_s": {
+    "n": 1468,
+    "mean": 1.0134774159020883,
+    "sd": 0.0032470250862234973,
+    "median": 1.0125800371170044,
+    "p95": 1.0173822164535522,
+    "max": 1.0689728260040283
+  },
+  "self_calibration_segments_s": [
+    [
+      360.0,
+      384.0
+    ],
+    [
+      642.0,
+      669.5
+    ]
+  ],
+  "self_calibration": {
+    "criterion": "mean horizontal scatter (m) of estimated static marker position over the self-calibration segments",
+    "best": {
+      "mount": "rot0",
+      "lag_s": 0.9,
+      "scatter_m": 0.47331074592067973
+    },
+    "best_per_mount": {
+      "rot0": {
+        "scatter_m": 0.47331074592067973,
+        "lag_s": 0.9
+      },
+      "mirror_rot270": {
+        "scatter_m": 0.5683152139081339,
+        "lag_s": 1.3
+      },
+      "mirror_rot0": {
+        "scatter_m": 0.6002494592847067,
+        "lag_s": -0.3
+      },
+      "mirror_rot180": {
+        "scatter_m": 0.6294642098353422,
+        "lag_s": 1.3
+      },
+      "rot90": {
+        "scatter_m": 0.630000580257603,
+        "lag_s": 1.3
+      },
+      "rot270": {
+        "scatter_m": 0.6732792650776633,
+        "lag_s": 1.3
+      },
+      "mirror_rot90": {
+        "scatter_m": 0.6860226094614276,
+        "lag_s": -0.3
+      },
+      "rot180": {
+        "scatter_m": 0.7783396141920489,
+        "lag_s": 1.3
+      }
+    }
+  },
+  "time_convention": "detection time = image stamp + calibrated image-time offset, on the bag clock; image stamps run 1.013 s behind bag receive time",
+  "offsets_m": {
+    "all_detections": {
+      "raw_camera_frame": {
+        "n": 1468,
+        "mean": 0.5540609997640754,
+        "sd": 0.3224001484622535,
+        "median": 0.48789374806710906,
+        "p95": 1.1303767317850455,
+        "max": 1.8501183350301107
+      },
+      "attitude_corrected": {
+        "n": 1468,
+        "mean": 0.32644436796476617,
+        "sd": 0.16751186270189625,
+        "median": 0.2933547259735617,
+        "p95": 0.5496949998623533,
+        "max": 1.020446784235705
+      },
+      "height_above_marker_m": {
+        "n": 1468,
+        "mean": 6.55654751475744,
+        "sd": 3.4227062835964155,
+        "median": 3.805915541301406,
+        "p95": 11.169076275082636,
+        "max": 11.673606116359283
+      },
+      "tilt_deg_mean": 4.315142208861216,
+      "detections_by_mode": {
+        "OFFBOARD": 1110,
+        "POSCTL": 325,
+        "STAB": 33
+      },
+      "offboard_only": {
+        "raw_camera_frame": {
+          "n": 1110,
+          "mean": 0.6035966981745756,
+          "sd": 0.3526653903038681,
+          "median": 0.6104007829704297,
+          "p95": 1.1602082688161055,
+          "max": 1.8501183350301107
+        },
+        "attitude_corrected": {
+          "n": 1110,
+          "mean": 0.3205275376221249,
+          "sd": 0.17900233906336155,
+          "median": 0.2849570394463614,
+          "p95": 0.5379940570556655,
+          "max": 1.020446784235705
+        },
+        "height_above_marker_m": {
+          "n": 1110,
+          "mean": 7.6498203378979115,
+          "sd": 3.251135627032628,
+          "median": 9.33989224946605,
+          "p95": 11.20947338416156,
+          "max": 11.673606116359283
+        },
+        "frac_within_0p15m": 0.15675675675675677,
+        "tilt_deg_mean": 4.166645912907
+      }
+    },
+    "hold_641_658": {
+      "raw_camera_frame": {
+        "n": 415,
+        "mean": 0.22417773482666117,
+        "sd": 0.0669140072320875,
+        "median": 0.21927610257741928,
+        "p95": 0.3408699457641794,
+        "max": 0.3711424531202133
+      },
+      "attitude_corrected": {
+        "n": 415,
+        "mean": 0.4030141860511587,
+        "sd": 0.10452104361665275,
+        "median": 0.42791082390688145,
+        "p95": 0.5322921072543525,
+        "max": 0.5415647853756227
+      },
+      "height_above_marker_m": {
+        "n": 415,
+        "mean": 3.715016968048137,
+        "sd": 0.08604160197771699,
+        "median": 3.7321000229663106,
+        "p95": 3.816656744157987,
+        "max": 4.066467713087629
+      },
+      "tilt_deg_mean": 4.565667841444367,
+      "detections_by_mode": {
+        "OFFBOARD": 413,
+        "POSCTL": 2
+      },
+      "offboard_only": {
+        "raw_camera_frame": {
+          "n": 413,
+          "mean": 0.22409789606534886,
+          "sd": 0.06706584460678619,
+          "median": 0.21835453837951482,
+          "p95": 0.34090136072430904,
+          "max": 0.3711424531202133
+        },
+        "attitude_corrected": {
+          "n": 413,
+          "mean": 0.4034368040293296,
+          "sd": 0.10459594650682275,
+          "median": 0.428487625706783,
+          "p95": 0.5322998744777566,
+          "max": 0.5415647853756227
+        },
+        "height_above_marker_m": {
+          "n": 413,
+          "mean": 3.715656448771569,
+          "sd": 0.08575046043468605,
+          "median": 3.732399465661377,
+          "p95": 3.8168161517355954,
+          "max": 4.066467713087629
+        },
+        "frac_within_0p15m": 0.0,
+        "tilt_deg_mean": 4.567328373403837
+      }
+    },
+    "pilot_658_669.5": {
+      "raw_camera_frame": {
+        "n": 312,
+        "mean": 0.4055315776770554,
+        "sd": 0.09376357090878935,
+        "median": 0.4137892335075705,
+        "p95": 0.5652054379730732,
+        "max": 0.6649691695051503
+      },
+      "attitude_corrected": {
+        "n": 312,
+        "mean": 0.3491270125483059,
+        "sd": 0.1008980175376214,
+        "median": 0.30367266886313915,
+        "p95": 0.5473515023532932,
+        "max": 0.6025933606727661
+      },
+      "height_above_marker_m": {
+        "n": 312,
+        "mean": 3.164088157905333,
+        "sd": 0.26468686327158913,
+        "median": 3.1764690652715943,
+        "p95": 3.5627853872876196,
+        "max": 3.589021697138649
+      },
+      "tilt_deg_mean": 4.786158052094381,
+      "detections_by_mode": {
+        "POSCTL": 312
+      }
+    },
+    "final_period_641_669.5": {
+      "raw_camera_frame": {
+        "n": 727,
+        "mean": 0.3020077196537905,
+        "sd": 0.11994889070316485,
+        "median": 0.28110811132493657,
+        "p95": 0.5128781276950545,
+        "max": 0.6649691695051503
+      },
+      "attitude_corrected": {
+        "n": 727,
+        "mean": 0.379887916267266,
+        "sd": 0.10631628614657125,
+        "median": 0.3426403833420724,
+        "p95": 0.5328408976486418,
+        "max": 0.6025933606727661
+      },
+      "height_above_marker_m": {
+        "n": 727,
+        "mean": 3.478579844575572,
+        "sd": 0.32968640218444506,
+        "median": 3.6034704220955645,
+        "p95": 3.8060243736871446,
+        "max": 4.066467713087629
+      },
+      "tilt_deg_mean": 4.660293626482612,
+      "detections_by_mode": {
+        "OFFBOARD": 413,
+        "POSCTL": 314
+      },
+      "offboard_only": {
+        "raw_camera_frame": {
+          "n": 413,
+          "mean": 0.22409789606534886,
+          "sd": 0.06706584460678619,
+          "median": 0.21835453837951482,
+          "p95": 0.34090136072430904,
+          "max": 0.3711424531202133
+        },
+        "attitude_corrected": {
+          "n": 413,
+          "mean": 0.4034368040293296,
+          "sd": 0.10459594650682275,
+          "median": 0.428487625706783,
+          "p95": 0.5322998744777566,
+          "max": 0.5415647853756227
+        },
+        "height_above_marker_m": {
+          "n": 413,
+          "mean": 3.715656448771569,
+          "sd": 0.08575046043468605,
+          "median": 3.732399465661377,
+          "p95": 3.8168161517355954,
+          "max": 4.066467713087629
+        },
+        "frac_within_0p15m": 0.0,
+        "tilt_deg_mean": 4.567328373403837
+      }
+    }
+  },
+  "offsets_by_mode": {
+    "OFFBOARD": {
+      "n": 1110,
+      "mean": 0.3205275376221249,
+      "sd": 0.17900233906336155,
+      "median": 0.2849570394463614,
+      "p95": 0.5379940570556655,
+      "max": 1.020446784235705
+    },
+    "POSCTL": {
+      "n": 325,
+      "mean": 0.3555398873021074,
+      "sd": 0.10506016803325133,
+      "median": 0.3070649038173255,
+      "p95": 0.5499578793746294,
+      "max": 0.6025933606727661
+    },
+    "STAB": {
+      "n": 33,
+      "mean": 0.23891824359191308,
+      "sd": 0.21556326265130996,
+      "median": 0.161854870951378,
+      "p95": 0.6181952946567872,
+      "max": 0.6216680824528715
+    }
+  },
+  "detections_by_mode": {
+    "OFFBOARD": 1110,
+    "POSCTL": 325,
+    "STAB": 33
+  },
+  "tracking_segments": [
+    {
+      "t0": 315.90073895454407,
+      "t1": 317.0688281059265,
+      "n": 33,
+      "ground_level_ekf_z_m": 0.18896461196811623,
+      "height_above_marker_m": 3.164909227706619,
+      "corrected_offset_mean_m": 0.23891824359191308,
+      "frac_within_0p15m": 0.48484848484848486,
+      "mode_majority": "STAB"
+    },
+    {
+      "t0": 326.20126700401306,
+      "t1": 326.53731298446655,
+      "n": 11,
+      "ground_level_ekf_z_m": 0.8147695883084137,
+      "height_above_marker_m": 3.1734307653764544,
+      "corrected_offset_mean_m": 0.544668028272336,
+      "frac_within_0p15m": 0.0,
+      "mode_majority": "POSCTL"
+    },
+    {
+      "t0": 334.16970896720886,
+      "t1": 336.90181398391724,
+      "n": 40,
+      "ground_level_ekf_z_m": 1.3709861533336123,
+      "height_above_marker_m": 8.508418129141024,
+      "corrected_offset_mean_m": 0.4018910005715492,
+      "frac_within_0p15m": 0.0,
+      "mode_majority": "OFFBOARD"
+    },
+    {
+      "t0": 338.0018529891968,
+      "t1": 338.0018529891968,
+      "n": 1,
+      "ground_level_ekf_z_m": 1.3935274905062318,
+      "height_above_marker_m": 8.318616277427367,
+      "corrected_offset_mean_m": 0.24371110905399196,
+      "frac_within_0p15m": 0.0,
+      "mode_majority": "OFFBOARD"
+    },
+    {
+      "t0": 359.03494811058044,
+      "t1": 382.2361891269684,
+      "n": 618,
+      "ground_level_ekf_z_m": 3.573775706691129,
+      "height_above_marker_m": 10.369719243804619,
+      "corrected_offset_mean_m": 0.2267247535055907,
+      "frac_within_0p15m": 0.2815533980582524,
+      "mode_majority": "OFFBOARD"
+    },
+    {
+      "t0": 383.3681991100311,
+      "t1": 383.66821813583374,
+      "n": 4,
+      "ground_level_ekf_z_m": 3.0332015067411198,
+      "height_above_marker_m": 9.803578289795672,
+      "corrected_offset_mean_m": 0.31532622442992736,
+      "frac_within_0p15m": 0.0,
+      "mode_majority": "OFFBOARD"
+    },
+    {
+      "t0": 385.3683090209961,
+      "t1": 385.63634610176086,
+      "n": 3,
+      "ground_level_ekf_z_m": 3.2201009161772434,
+      "height_above_marker_m": 9.304653629324187,
+      "corrected_offset_mean_m": 0.665963507301958,
+      "frac_within_0p15m": 0.0,
+      "mode_majority": "OFFBOARD"
+    },
+    {
+      "t0": 515.1709849834442,
+      "t1": 516.2030320167542,
+      "n": 29,
+      "ground_level_ekf_z_m": 5.148586453736859,
+      "height_above_marker_m": 4.281021128345401,
+      "corrected_offset_mean_m": 0.9665034109668743,
+      "frac_within_0p15m": 0.0,
+      "mode_majority": "OFFBOARD"
+    },
+    {
+      "t0": 518.0031089782715,
+      "t1": 518.0031089782715,
+      "n": 1,
+      "ground_level_ekf_z_m": 5.179758883583992,
+      "height_above_marker_m": 4.222877896229149,
+      "corrected_offset_mean_m": 0.9512374562142122,
+      "frac_within_0p15m": 0.0,
+      "mode_majority": "OFFBOARD"
+    },
+    {
+      "t0": 640.9054441452026,
+      "t1": 641.0693559646606,
+      "n": 2,
+      "ground_level_ekf_z_m": 4.875111794030976,
+      "height_above_marker_m": 4.07916532869373,
+      "corrected_offset_mean_m": 0.48772669265454754,
+      "frac_within_0p15m": 0.0,
+      "mode_majority": "OFFBOARD"
+    },
+    {
+      "t0": 641.7693939208984,
+      "t1": 643.9375610351562,
+      "n": 24,
+      "ground_level_ekf_z_m": 4.7037812827315975,
+      "height_above_marker_m": 3.874518108580696,
+      "corrected_offset_mean_m": 0.49978551054874504,
+      "frac_within_0p15m": 0.0,
+      "mode_majority": "OFFBOARD"
+    },
+    {
+      "t0": 644.5015571117401,
+      "t1": 668.3708100318909,
+      "n": 702,
+      "ground_level_ekf_z_m": 4.471053153694175,
+      "height_above_marker_m": 3.464206046563271,
+      "corrected_offset_mean_m": 0.3756411618119924,
+      "frac_within_0p15m": 0.0,
+      "mode_majority": "OFFBOARD"
+    }
+  ],
+  "offboard": {
+    "detections": 1110,
+    "frac_within_0p15m": 0.15675675675675677
+  },
+  "marker_xy_estimate_final_m": {
+    "mean": [
+      -2.2540766283810507,
+      1.0047187161701086
+    ],
+    "sd": [
+      0.11962952062921146,
+      0.28105754559067003
+    ]
+  },
+  "touchdown": {
+    "disarm_t_s": 731.9,
+    "xy_m": [
+      -2.626961393356323,
+      1.2390113697052
+    ],
+    "offset_from_marker_estimate_m": 0.4403817610337406,
+    "note": "manual landing in POSCTL/STAB; marker estimate from final tracking period; GNSS horizontal drift between last detection and touchdown adds uncertainty"
+  },
+  "marker_rotation_in_image_deg": {
+    "abs_median": 15.083825467833357,
+    "abs_p95": 43.982876858343836
+  },
+  "tracking_loss_events": [
+    {
+      "t_s": 317.0688281059265,
+      "gap_after_s": 9.132438898086548,
+      "range_m": 3.564182164764475,
+      "marker_px": 130.49798326245417,
+      "camera_offset_m": 0.6108200204119504,
+      "marker_rotation_deg": 15.460466485146611,
+      "min_edge_margin_px_last_0p5s": 8.924105993947649,
+      "min_edge_margin_m_last_0p5s": 0.03406644255473565,
+      "h_min_aligned_m": 3.3488750648652834,
+      "h_min_actual_rotation_m": 3.5729465083281355,
+      "h_min_any_rotation_m": 3.751732061004979,
+      "mode": "STAB"
+    },
+    {
+      "t_s": 326.53731298446655,
+      "gap_after_s": 7.63239598274231,
+      "range_m": 3.298398158072921,
+      "marker_px": 141.01347447802246,
+      "camera_offset_m": 0.481356541993139,
+      "marker_rotation_deg": 16.657818989055436,
+      "min_edge_margin_px_last_0p5s": 83.28696672472392,
+      "min_edge_margin_m_last_0p5s": 0.2942268459904476,
+      "h_min_aligned_m": 2.8452192431988665,
+      "h_min_actual_rotation_m": 3.0831996442976797,
+      "h_min_any_rotation_m": 3.2480762393385625,
+      "mode": "POSCTL"
+    },
+    {
+      "t_s": 336.90181398391724,
+      "gap_after_s": 1.100039005279541,
+      "range_m": 8.567713659139853,
+      "marker_px": 54.287363348749835,
+      "camera_offset_m": 0.6806284011032017,
+      "marker_rotation_deg": 15.29172331650966,
+      "min_edge_margin_px_last_0p5s": 148.4747132338336,
+      "min_edge_margin_m_last_0p5s": 1.3624469787118643,
+      "h_min_aligned_m": 3.620452792929366,
+      "h_min_actual_rotation_m": 3.84252188795598,
+      "h_min_any_rotation_m": 4.023309789069062,
+      "mode": "OFFBOARD"
+    },
+    {
+      "t_s": 338.0018529891968,
+      "gap_after_s": 21.033095121383667,
+      "range_m": 8.395541951082002,
+      "marker_px": 55.400662302905715,
+      "camera_offset_m": 0.6653988379870222,
+      "marker_rotation_deg": 15.943412963967688,
+      "min_edge_margin_px_last_0p5s": 150.2699869681851,
+      "min_edge_margin_m_last_0p5s": 1.3512109508149241,
+      "h_min_aligned_m": 3.5612047469276495,
+      "h_min_actual_rotation_m": 3.790949531161218,
+      "h_min_any_rotation_m": 3.9640617430673446,
+      "mode": "OFFBOARD"
+    },
+    {
+      "t_s": 382.2361891269684,
+      "gap_after_s": 1.1320099830627441,
+      "range_m": 9.715030571118886,
+      "marker_px": 47.87618330965316,
+      "camera_offset_m": 0.6880455598291599,
+      "marker_rotation_deg": 35.92193869467346,
+      "min_edge_margin_px_last_0p5s": 119.57494084519482,
+      "min_edge_margin_m_last_0p5s": 1.2441894594246743,
+      "h_min_aligned_m": 3.649307997641755,
+      "h_min_actual_rotation_m": 4.034936638257501,
+      "h_min_any_rotation_m": 4.05216499378145,
+      "mode": "OFFBOARD"
+    },
+    {
+      "t_s": 383.66821813583374,
+      "gap_after_s": 1.7000908851623535,
+      "range_m": 9.814767358246026,
+      "marker_px": 47.38966982146507,
+      "camera_offset_m": 0.7425888104009425,
+      "marker_rotation_deg": 39.52604258720521,
+      "min_edge_margin_px_last_0p5s": 161.80373837110713,
+      "min_edge_margin_m_last_0p5s": 1.7008684793795983,
+      "h_min_aligned_m": 3.8614993122781516,
+      "h_min_actual_rotation_m": 4.25808383547383,
+      "h_min_any_rotation_m": 4.264356308417847,
+      "mode": "OFFBOARD"
+    },
+    {
+      "t_s": 385.63634610176086,
+      "gap_after_s": 129.53463888168335,
+      "range_m": 9.085869439452729,
+      "marker_px": 51.191422855156915,
+      "camera_offset_m": 1.8501183350301107,
+      "marker_rotation_deg": -40.35814913462252,
+      "min_edge_margin_px_last_0p5s": 45.63584210586359,
+      "min_edge_margin_m_last_0p5s": 0.444093822693427,
+      "h_min_aligned_m": 8.17015608220059,
+      "h_min_actual_rotation_m": 8.568501680322447,
+      "h_min_any_rotation_m": 8.573013078340285,
+      "mode": "OFFBOARD"
+    },
+    {
+      "t_s": 516.2030320167542,
+      "gap_after_s": 1.800076961517334,
+      "range_m": 4.351926090826531,
+      "marker_px": 106.87648980578976,
+      "camera_offset_m": 1.2140343780166454,
+      "marker_rotation_deg": 14.528178825777616,
+      "min_edge_margin_px_last_0p5s": 5.231738671920908,
+      "min_edge_margin_m_last_0p5s": 0.02438539109267851,
+      "h_min_aligned_m": 5.695578757914113,
+      "h_min_actual_rotation_m": 5.908458177256208,
+      "h_min_any_rotation_m": 6.098435754053809,
+      "mode": "OFFBOARD"
+    },
+    {
+      "t_s": 518.0031089782715,
+      "gap_after_s": 122.90233516693115,
+      "range_m": 4.296096079490565,
+      "marker_px": 108.26540558583746,
+      "camera_offset_m": 1.0631689029733324,
+      "marker_rotation_deg": 15.229503389477088,
+      "min_edge_margin_px_last_0p5s": 3.823089155723494,
+      "min_edge_margin_m_last_0p5s": 0.017591002204720246,
+      "h_min_aligned_m": 5.108662079001574,
+      "h_min_actual_rotation_m": 5.329990241167005,
+      "h_min_any_rotation_m": 5.511519075141269,
+      "mode": "OFFBOARD"
+    },
+    {
+      "t_s": 668.3708100318909,
+      "gap_after_s": null,
+      "range_m": 2.7704859680478022,
+      "marker_px": 167.8833929664382,
+      "camera_offset_m": 0.6649691695051503,
+      "marker_rotation_deg": -12.8440540737719,
+      "min_edge_margin_px_last_0p5s": 6.235728007370028,
+      "min_edge_margin_m_last_0p5s": 0.0185031338319647,
+      "h_min_aligned_m": 3.559533194186101,
+      "h_min_actual_rotation_m": 3.7514013510072792,
+      "h_min_any_rotation_m": 3.9623901903257965,
+      "mode": "POSCTL"
+    }
+  ]
+}

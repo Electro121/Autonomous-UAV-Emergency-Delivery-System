@@ -1,0 +1,79 @@
+{
+  "failsafe_t_s": 53.4,
+  "last_offboard_msg_t_s": 52.36,
+  "COM_OF_LOSS_T_s": 1.0,
+  "COM_OBL_RC_ACT": 0,
+  "EKF2_HGT_REF": 1,
+  "EKF2_RNG_CTRL": 1,
+  "distinct_position_setpoints_in_offboard": [
+    [
+      0.0,
+      0.0,
+      -5.0
+    ]
+  ],
+  "ground_z_at_arm_m": 11.27,
+  "hold_window_s": [
+    15,
+    53.4
+  ],
+  "hold_horiz_err_vs_setpoint_m": {
+    "mean": 0.11090630292892456,
+    "sd": 0.052821964025497437,
+    "median": 0.10451564937829971,
+    "p95": 0.20476287603378296,
+    "max": 0.2186584770679474,
+    "n": 384
+  },
+  "hold_vert_err_vs_setpoint_m": {
+    "mean": 0.019281193614006042,
+    "sd": 0.05184372887015343,
+    "maxabs": 0.12339973449707031
+  },
+  "hold_attitude_deg": {
+    "roll_mean": -0.2164873331785202,
+    "pitch_mean": -4.482120037078857,
+    "pitch_sd": 0.5613318085670471,
+    "tilt_mean": 4.54640531539917,
+    "tilt_max": 6.22412633895874
+  },
+  "tilt_induced_camera_offset_m": {
+    "at_3.8m": 0.30216342210769653,
+    "at_height_16m": 1.2722671031951904
+  },
+  "climb_m": {
+    "ekf": 16.363513946533203,
+    "gps": 16.54,
+    "baro": 16.123432159423828
+  },
+  "post_failsafe_descent": {
+    "mean_vz_mps": 0.8750305771827698,
+    "max_vz_mps": 1.9532320499420166,
+    "landing_detected_t_s": 71.7
+  },
+  "pilot_throttle_after_failsafe": [
+    -1.0,
+    -0.9818548560142517
+  ],
+  "touchdown_from_takeoff_point_m": 5.67739725112915,
+  "hover_electrical": {
+    "current_A": 18.458608627319336,
+    "voltage_V": 24.023618698120117,
+    "power_W": 443.4521484375,
+    "note": "no payload; all-up mass ~3.8 kg (frame 2.5 kg + battery 1.3 kg), per authors 19 Oct 2026"
+  },
+  "gcs_link_losses_s": [
+    [
+      18.2,
+      64.8
+    ]
+  ],
+  "baro_fusion": {
+    "fused_frac": 1.0,
+    "rejected_frac": 0.0,
+    "ekf_baro_bias_start_m": 7.890227317810059,
+    "ekf_baro_bias_end_m": 8.933273315429688
+  },
+  "baro_low_in_hover_vs_gps_m": 0.8028625202881181,
+  "setpoint_start_offset_m": 5.564535140991211
+}

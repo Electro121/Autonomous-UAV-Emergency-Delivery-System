@@ -1,0 +1,10 @@
+# Mark binary data so Git never tries to diff or merge it.
+*.mcap  binary
+*.ulg   binary
+*.png   binary
+*.jpg   binary
+*.pdf   binary
+*.npz   binary
+# Optional: if you prefer Git LFS for the flight data, run
+#   git lfs install && git lfs track "*.mcap" "*.ulg"
+# before your first commit (see docs/UPLOADING.md).

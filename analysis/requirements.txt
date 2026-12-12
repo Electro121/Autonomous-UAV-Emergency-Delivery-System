@@ -1,0 +1,7 @@
+# Python packages needed by analysis/scripts and analysis/reproduce.sh
+# (ROS is NOT required: the ULog and MCAP readers are pure Python)
+numpy
+pandas
+matplotlib
+# Only for figures/src/make_fig1.py:
+pillow

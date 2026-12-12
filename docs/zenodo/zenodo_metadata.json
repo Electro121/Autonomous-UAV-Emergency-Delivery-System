@@ -1,0 +1,10 @@
+{
+  "title": "Data and code: From Simulation to Field — log-based failure analysis of a low-cost marker-guided landing hexacopter (PX4 ULogs, ROS 2 bags, SITL runs)",
+  "upload_type": "dataset",
+  "description": "PX4 ULog files (12, 8 August 2026), two ROS 2 MCAP bags of marker-guided landing flights (28 August 2026), seven PX4 SITL/Gazebo runs, derived results and analysis code for the article 'From Simulation to Field: A Log-Based Failure Analysis of a Low-Cost Marker-Guided Landing Hexacopter Developed for Emergency Delivery'.",
+  "creators": [{"name": "[AUTHOR TO VERIFY: Family, Given]", "affiliation": "[AUTHOR TO VERIFY]"}],
+  "keywords": ["precision landing", "ArUco marker", "PX4", "ROS 2", "failure analysis", "sim-to-real gap", "GNSS height estimation", "emergency delivery", "flight logs"],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "notes": "Licence to be confirmed by the authors (suggested: CC BY 4.0 for data, MIT for code)."
+}
