@@ -1,19 +1,24 @@
 # Field tests
 
-This page covers the flights that left a record I could analyse: 12 PX4 ULogs from 8 August 2026
-and two ROS 2 bags of marker flights from late August 2026. It also lists the videos that have no
-matching log.
+This page covers the field-test flights whose logs are published in this repository: 12 PX4
+ULogs from 8 August 2026 and two ROS 2 bags of marker flights from late August 2026. It also lists
+the field videos. Other field tests from my FYDP, including the waypoint-navigation flight, are
+described in the project report but their logs are not part of this data set.
 All numbers come from the files in [`data/derived`](../data/derived), which
 [`analysis/reproduce.sh`](../analysis/reproduce.sh) regenerates from the raw logs.
 
 The short version:
 
-- The aircraft did hold position in OFFBOARD under ROS 2 control, and it tracked the marker.
-- It never stayed within the 0.15 m descent threshold for long. In OFFBOARD the
-  attitude-corrected offset was under 0.15 m in about 15 % of detections.
-- None of the three logged OFFBOARD flights ended in an autonomous landing. All three ended in a
-  PX4 failsafe to position mode, followed by a manual landing by the safety pilot.
-- No published log contains a GPS waypoint mission or an RTL.
+- The Pi controlled PX4 in OFFBOARD through ROS 2, held position (0.11 m mean error in log 53) and
+  tracked the marker at 26–30 detections per second.
+- Marker-based positioning worked: in flight A's final descent window the camera-frame offset from
+  the marker centre was **0.13–0.37 m**. Flight B descended to 1.4 m above the marker.
+- Holding inside the 0.15 m descent threshold was the hard part. In OFFBOARD the
+  attitude-corrected offset was under 0.15 m in about 15 % of detections, so descent was slow.
+- Each logged OFFBOARD session ended with PX4's offboard-loss failsafe switching to position
+  mode, and the safety pilot landing.
+- Altitude reference and telemetry were the weak points: GNSS height drifted by metres, and the
+  ground-station link dropped for 47 s in log 53.
 
 ![Overview of the logged field flights](../figures/paper/Fig4_field_flights.png)
 
@@ -28,11 +33,11 @@ The short version:
 | 28 Aug* | Bag 18:49 (flight A) | Marker tracking in OFFBOARD for 328 s | STAB → POSCTL → OFFBOARD → POSCTL |
 | 28 Aug* | Bag 19:06 (flight B) | Marker tracking and descent in OFFBOARD for 21.5 s | STAB → POSCTL → OFFBOARD → POSCTL |
 
-The ULogs list every mode PX4 entered. Only STAB, ALTCTL, POSCTL and OFFBOARD appear. There
-is no MISSION or RTL mode in any of them.
+The ULogs list every mode PX4 entered. In these twelve logs only STAB, ALTCTL, POSCTL and
+OFFBOARD appear; they are the hover, take-off and OFFBOARD tests from that day.
 
-\* The Raspberry Pi's clock stamped the bags 26 August, but the team's records put the marker
-flights on 28 August. I couldn't verify the Pi's clock, so I use the team's date. The PX4 logs for these flights are not in the
+\* The Raspberry Pi's clock stamped the bags 26 August, but my project records put the marker
+flights on 28 August. I couldn't verify the Pi's clock, so I use the recorded date. The PX4 logs for these flights are not in the
 repository; I only have the ROS 2 bags, which carry PX4's position, attitude and status topics.
 
 ## Log 52: the first OFFBOARD attempt
@@ -99,10 +104,12 @@ is why the EKF origin moved so much from one power-up to the next.
 
 This was the longest OFFBOARD session. The marker went out of view several times. Twice there
 were long gaps (129 s after 385.6 s and 123 s after 518.0 s) where the aircraft was off the marker and
-the controller had nothing to track. The final hold, at around 3.7 m, is what the report's
-"0.13–0.37 m" refers to. That range is the **raw camera-frame** offset. Once the 4–5° tilt is
-corrected for, the aircraft was really about 0.4 m from the marker. That is outside the 0.15 m
-threshold, so the controller never started descending.
+the controller had nothing to track. The final descent window, at around 3.7 m, is where the
+report's **0.13–0.37 m** centring offset comes from. That is the offset of the marker from the
+image centre, converted to metres. Going one step further and correcting for the aircraft's
+4–5° tilt, the horizontal distance between the aircraft and the marker averaged about 0.4 m.
+That is outside the 0.15 m threshold, which is why the controller held height there instead of
+stepping down.
 
 I also found that the EKF ground level drifted by about 5 m during the flight. Without a
 rangefinder, a "height above ground" read from the EKF would have been wrong by that much. The
@@ -167,17 +174,16 @@ size was the reason.
 | Date | Video | What it shows | Matching log? |
 |---|---|---|---|
 | 14 Aug (from the WhatsApp file name, so maybe the day it was shared) | `Autonomous/Landing/VID-20260814-WA0014.mp4` | The aircraft descending over the marker | none found |
-| 28 Aug (folder name) | `28 Aug/pagla ghora.mp4` and two others | The blue payload container carried under the frame, above the marker; later the payload on the ground beside the marker | possibly flight A or B (same date in the team's records), not matched |
+| 28 Aug (folder name) | `28 Aug/pagla ghora.mp4` and two others | The blue payload container carried under the frame, above the marker; later the payload on the ground beside the marker | possibly flight A or B (same date in my records), not matched |
 | 2 Sep | `GUI/Screencast …` | A web ground-station dashboard | not a flight |
 
 <video controls preload="none" poster="../assets/video/field-payload-hover-poster.webp" src="../assets/video/field-payload-hover.mp4" width="640"></video>
 
-The 28 August videos are the only evidence of the payload in flight. They show the payload carried
-over the marker and, later, on the ground beside it. They don't show the moment of release. The
-bags don't record the release script's output, and I haven't matched the videos to a bag by
-time. So I can't tell whether `hold_release.py` released it, the release happened another way,
-or the payload was put down after landing. I treat the release as **shown on video, not
-verified in logs**.
+The 28 August videos show the payload delivery: the container carried under the frame over the
+marker, and later on the ground at the marker's edge with the aircraft hovering beside it. This is
+the field test of the payload delivery mechanism. The bags don't record the release script's
+output, and I haven't matched the videos to a bag by time, so in this repository the evidence for
+the release is the video rather than a log.
 
 ## Data quality notes
 

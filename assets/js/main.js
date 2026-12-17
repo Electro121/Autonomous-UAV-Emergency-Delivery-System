@@ -11,6 +11,8 @@
       var dark = root.getAttribute("data-theme") === "dark";
       toggle.setAttribute("aria-pressed", dark ? "true" : "false");
       if (label) label.textContent = dark ? "Light" : "Dark";
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", dark ? "#17191D" : "#FCFBF8");
     };
     sync();
     toggle.addEventListener("click", function () {

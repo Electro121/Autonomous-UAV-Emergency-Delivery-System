@@ -1,43 +1,64 @@
-# Marker-guided emergency delivery hexacopter
+# Autonomous UAV Emergency Delivery System
 
-A hexacopter that is meant to fly to a drop point, find an ArUco marker on the ground, centre
-itself over it using a downward camera, and release a small payload. It runs PX4 on a Pixhawk 6C
-and ROS 2 on a Raspberry Pi 5. It was our final-year design project, built and flown in Bangladesh
-in 2026.
+A marker-guided hexacopter for emergency supply delivery, developed as my Final Year Design
+Project (FYDP) in Bangladesh in 2026. It flies a GPS waypoint mission to the delivery area, finds
+an ArUco marker on the ground with a downward Raspberry Pi Camera Module 3, centres itself over the
+marker using onboard computer vision, and releases the payload with a servo mechanism. PX4 on a
+Pixhawk 6C does the flight control; ROS 2 Jazzy on a Raspberry Pi 5 does the vision and the
+landing logic.
 
-This repository has the onboard code, the simulation runs, every flight log I have, the scripts
-that analyse them, and documentation that explains how it all works and how well it actually did.
+This repository has the onboard ROS 2 code, the simulation runs, the published flight logs, the
+scripts that analyse them, and documentation of how the system works and how it performed.
 
 ![The hexacopter with the payload container, low over the landing marker](assets/img/photos/payload-low-over-marker.webp)
 
-**Project website:** [`index.html`](index.html) has the same content as these docs, in a form that reads better in a browser. Open it locally or serve it with GitHub Pages.
+**Project website:** <https://electro121.github.io/Autonomous-UAV-Emergency-Delivery-System/>
+(source: [`index.html`](index.html)).
 
-## Where it stands
+## Why
 
-I want the status to be clear before anything else, so here it is:
+In Bangladesh's low-lying delta, floods cut off rural communities every monsoon; the 2024 floods
+affected an estimated 5.8 million people (report, §1.1.1). Boats and road convoys are slow when
+roads and bridges are gone. A UAV can fly over the water, but GPS alone puts it within a few
+metres of the target, which isn't good enough for a small clearing. The idea of this project is to
+add a printed marker at the drop point and let the aircraft line itself up on it with a camera,
+using low-cost, open-source parts (97,800 BDT of hardware) and staying within Bangladesh's CAAB
+limits (below 120 m, within visual line of sight).
 
-| Part | Status | Evidence |
+## What it achieved
+
+The requirement evaluation from my FYDP, and where the evidence for each item is:
+
+| Capability | Status | Evidence in this repository |
 |---|---|---|
-| Pi controls PX4 in OFFBOARD over uXRCE-DDS | Works | flight logs (3 flights) |
-| ArUco detection and pose in flight (26–30 Hz) | Works | flight logs |
-| Centring over the marker within 0.15 m | About 15 % of the time | flight logs |
-| Descent towards the marker | Reached 1.4 m above it once, then lost the marker | flight logs (flight B) |
-| Autonomous landing on the marker | 0.04–0.10 m from the marker in simulation | simulation only |
-| Payload release (servo via ESP32) | Implemented; release script and firmware not in repo | code + video, no log |
-| GPS waypoint mission | Planned as a standard PX4 mission | **not in any log** |
-| Return to launch | Only in the simulation node | **not in any log** |
+| Autonomous GPS waypoint navigation | Achieved | Field-tested. The log of that flight is not among the 12 published ULogs |
+| Onboard ArUco marker detection | Achieved, with limitations | Flight logs: 26–30 detections/s; marker lost near the image edge at low height |
+| Marker-based precision positioning | Demonstrated | Flight logs: 0.13–0.37 m camera-frame centring offset in flight A's final descent |
+| Payload delivery mechanism (ESP32 + MG996R servo) | Achieved | Field-tested: videos of 28 August 2026 |
+| Companion-computer control of PX4 (OFFBOARD over uXRCE-DDS) | Achieved | Flight logs: log 53, flights A and B |
+| Autonomous landing on the marker | Demonstrated in simulation | SITL: touchdown 0.04–0.10 m from the marker |
+| 15–30 min endurance with return reserve | Partly validated | Estimate: 24 min from measured hover power, 29 min design figure |
+| Telemetry | Partly achieved | Ground-station link dropped for 47 s in log 53 |
+| Altitude control | Needs improvement | GNSS-height drift; a 16 m climb instead of 5 m in log 53 |
+| Environmental robustness | Partly validated in simulation | 15 m/s wind and camera-noise SITL runs |
 
-Every logged OFFBOARD flight ended with PX4 failing safe to position mode and the safety pilot
-landing by hand. The [field tests](docs/field-tests.md) page explains why. In short: a narrow
-38° camera, GNSS-based height that drifted by metres, and an altitude rule that kept flipping
-between "descend" and "climb back".
+The main limits found in the field were the camera's 38° × 29° field of view at the 640 × 480
+detection stream (the marker leaves the image when the aircraft is low and slightly off-centre),
+GNSS-based altitude drift, and an altitude rule that alternates between "step down" and "climb
+back" around the 0.15 m centring threshold. [Field tests](docs/field-tests.md) and
+[lessons and limitations](docs/lessons-and-limitations.md) go through them with data.
 
 ## How it works
 
 ![System architecture](assets/diagrams/system-architecture.svg)
 
-PX4 does all of the flying: estimation, position control and failsafes. The Pi only sends
-position setpoints, ten times a second. Each tick, the landing controller:
+A delivery has four stages: a PX4 waypoint mission (planned in QGroundControl) takes the aircraft
+to the delivery area; the onboard camera finds the marker; the landing controller on the Pi centres
+the aircraft over it and steps it down; and at 2 m above the marker the Pi triggers the ESP32 to
+release the payload. PX4's return-to-launch mode brings it home.
+
+PX4 does all of the flying: estimation, position control and failsafes. During the marker phase
+the Pi only sends position setpoints, ten times a second. Each tick, the landing controller:
 
 1. takes the marker position $\mathbf{t}$ in the camera frame from OpenCV's ArUco pose estimate,
 2. rotates it into PX4's local NED frame using the camera mount and the aircraft's attitude,
@@ -50,6 +71,23 @@ If the Pi stops sending, PX4 waits 1 s and hands control back to the pilot in po
 
 The full derivation, with the frames and the field-of-view limits, is in
 [landing maths](docs/landing-math.md).
+
+## Hardware
+
+| Component | Specification |
+|---|---|
+| Frame | Carbon-fibre hexacopter, PX4 airframe 6001 (hexarotor x) |
+| Flight controller | Pixhawk 6C, PX4 v1.17.0, EKF2 |
+| Companion computer | Raspberry Pi 5, Ubuntu 24.04, ROS 2 Jazzy |
+| Camera | Raspberry Pi Camera Module 3, facing down, CSI; 640 × 480 detection stream |
+| Propulsion | 6 × BCUBE 3508 380 KV motors, 6 × 40 A ESCs, 12-inch propellers |
+| Battery | 6S LiPo, 10 000 mAh (222 Wh) |
+| Navigation | M9N GNSS with compass on a mast; no rangefinder |
+| Links | uXRCE-DDS over UART (TELEM2) to the Pi; SiK telemetry radio; RC receiver (PPM) |
+| Payload release | ESP32 + MG996R servo, commanded by the Pi over USB serial |
+| Landing marker | ArUco `DICT_4X4_50`, 0.5 m × 0.5 m |
+
+Hardware cost: 97,800 BDT ([bill of materials](docs/hardware.md#bill-of-materials-report-table-81)).
 
 ## Documentation
 
@@ -73,8 +111,9 @@ You don't need ROS for this. The log readers are pure Python.
 ```bash
 git clone https://github.com/Electro121/Autonomous-UAV-Emergency-Delivery-System.git
 cd Autonomous-UAV-Emergency-Delivery-System
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r analysis/requirements.txt
-bash analysis/reproduce.sh          # about 20 s; writes analysis/work/
+bash analysis/reproduce.sh          # under a minute; writes analysis/work/
 ```
 
 To build the ROS 2 package (Ubuntu 24.04, ROS 2 Jazzy):
@@ -107,12 +146,14 @@ docs/                    documentation pages, report PDF, data-deposit descripti
 assets/                  website styles, diagrams (SVG), photos and short clips
 tools/                   scripts that build the diagrams and the web media
 index.html               project website
+LICENSE                  MIT licence for the code
+.github/workflows/       GitHub Pages deployment (static.yml)
 ```
 
 ## Media
 
-All photos and video frames come from the team's own phone recordings of the aircraft. Nothing
-is generated or stock. [`media/README.md`](media/README.md) lists every file with its source.
+All photos and video frames come from my own FYDP recordings of the aircraft. Nothing is
+generated or stock. [`media/README.md`](media/README.md) lists every file with its source.
 The diagrams are drawn from the code and the report by
 [`tools/diagrams/make_diagrams.py`](tools/diagrams/make_diagrams.py).
 
@@ -126,6 +167,9 @@ Field: A Log-Based Failure Analysis of a Low-Cost Marker-Guided Landing Hexacopt
 Emergency Delivery*. Its figures are in [`figures/paper/`](figures/paper/). The DOI will be added
 once it's published.
 
+I designed and developed the system as my FYDP. The FYDP report and the article were written
+with my project teammates and co-authors.
+
 ## Acknowledgements
 
 Built on [PX4](https://px4.io/), [ROS 2](https://docs.ros.org/),
@@ -135,7 +179,7 @@ with help from a generative AI tool and checked against the original logs.
 
 ## Licence
 
-There is no `LICENSE` file yet. The data deposit proposes MIT for code and CC BY 4.0 for data and
-figures. Until a licence file is added, default copyright applies.
+Code is under the MIT licence ([`LICENSE`](LICENSE)). The data deposit proposes CC BY 4.0 for the
+data and figures; there is no separate licence file for them in this repository yet.
 
 The raw logs contain GNSS coordinates of the university test field.

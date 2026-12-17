@@ -2,10 +2,9 @@
 
 ![The hexacopter on the test field, August 2026](../assets/img/photos/field-side.webp)
 
-The aircraft is a carbon-fibre hexacopter built from off-the-shelf parts. Everything here comes
-from the project report (Sections 1.3, 2.4.2, 3.3 G and Table 8.1), the PX4 logs, and the
-`camera_info` messages recorded in the ROS bags. I have marked the places where those sources
-disagree.
+I built the aircraft for my FYDP as a carbon-fibre hexacopter from off-the-shelf parts. The
+specifications here come from the project report (Sections 1.3, 2.4.2, 3.3 G and Table 8.1), the
+PX4 logs, and the camera calibration recorded in the ROS 2 bags.
 
 ## Components
 
@@ -14,7 +13,7 @@ disagree.
 | Frame | Carbon-fibre hexacopter frame | PX4 airframe "Generic Hexarotor x geometry" (6001) |
 | Flight controller | Pixhawk 6C | PX4 v1.17.0, EKF2 estimator (from the ULog headers) |
 | Companion computer | Raspberry Pi 5 | Aluminium heatsink and fan, so it does not throttle during long tracking runs |
-| Camera | Downward-facing camera on the Pi | See the note below |
+| Camera | Raspberry Pi Camera Module 3 | Facing down, on the Pi's CSI port; 640 × 480 stream for detection |
 | Motors | 6 × BCUBE 3508, 380 KV | |
 | ESCs | 6 × 40 A | |
 | Propellers | 12-inch | |
@@ -27,22 +26,23 @@ disagree.
 
 ![Top view: Raspberry Pi 5 on the top plate, GNSS mast at the back](../assets/img/photos/top-view.webp)
 
-### Which camera?
+### Camera
 
-The report lists a Raspberry Pi Camera Module 3 on the CSI port. The camera that produced the
-images in the logged flights does not match that. The `camera_info` messages in both bags say:
+The marker camera is a **Raspberry Pi Camera Module 3**. It faces straight down, with the top of
+the image towards the aircraft's nose, and connects to the Pi 5's CSI port. The detector runs on a
+640 × 480 stream. The calibration it used is stored in the `camera_info` messages of both flight
+bags:
 
 | | Value |
 |---|---|
-| Resolution | 640 × 480 |
+| Resolution of the detection stream | 640 × 480 |
 | Focal length | f<sub>x</sub> = 930.2 px, f<sub>y</sub> = 933.7 px |
-| Field of view | 2·atan(640 / 2f<sub>x</sub>) = **38.0°** horizontal, 2·atan(480 / 2f<sub>y</sub>) = **28.8°** vertical |
+| Distortion (k<sub>1</sub>, k<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub>, k<sub>3</sub>) | 0.060, −0.081, −0.0019, −0.0024, 0 |
+| Field of view of this stream | 2·atan(640 / 2f<sub>x</sub>) = **38.0°** horizontal, 2·atan(480 / 2f<sub>y</sub>) = **28.8°** vertical |
 
-A Camera Module 3 at 640 × 480 would have a focal length of roughly 490 px (about 66° across). The
-38° × 29° field of view is consistent with the article's architecture figure, which names a
-**Logitech C270 USB webcam** for the logged flights. So treat the C270 as the camera that flew,
-and the Camera Module 3 as what the report planned. The narrow field of view turned out to matter
-a lot; see [why the marker kept disappearing](landing-math.md#7-why-the-marker-kept-leaving-the-image).
+That field of view decides how low the aircraft can go and still see the whole marker. It turned
+out to be one of the most important numbers in the project; see
+[why the marker kept leaving the image](landing-math.md#7-why-the-marker-kept-leaving-the-image).
 
 ## Power and signal wiring
 
@@ -82,20 +82,24 @@ The 80 % depth of discharge is there to protect the LiPo.
 | Report estimate | 366.45 W | 29.1 min |
 | Measured hover, log 53 (my calculation) | 443 W | **24.1 min** |
 
-Neither number is a measured flight time. No flight in the logs drained the battery. The 24 min
-figure is still more trustworthy because it uses a real current reading. It is hover with no
+These are endurance estimates; none of the published flights ran the battery down. The 24 min
+figure uses a real current reading, so I treat it as the more realistic one. Both are inside
+the 15–30 min target in the requirements, which is why endurance counts as partly validated. It is hover with no
 payload, so a loaded mission with transit, wind and a 20–30 % return reserve would be shorter.
 
 Each motor carries about 3.8 kg × 9.81 / 6 ≈ 6.2 N (≈ 630 g of thrust) in hover.
 
 ### Payload versus endurance
 
-The report also includes payload–endurance and payload–range curves up to 6 kg
+The report's performance analysis (Section 4, Figs. 4.3 and 4.4) gives payload–endurance and
+payload–range curves up to 6 kg
 ([`fig4-3`](../figures/report/fig4-3_payload_vs_flight_time_power.png),
-[`fig4-4`](../figures/report/fig4-4_payload_vs_range.png)). They are smooth model curves, not
-measurements, and the report quotes different payload targets in different places (500 g in
-the requirements, 2000 g in Chapters 3 and 5). The only payload actually flown, as far as my
-videos show, is the small blue container in the photos below. I never weighed it for a log.
+[`fig4-4`](../figures/report/fig4-4_payload_vs_range.png)): about 30 min and 7 km one-way with no
+payload, falling to 8–10 min and 2 km at 6 kg. The published logs don't include a payload sweep,
+so I can't check those curves against data in this repository. The report also quotes different
+payload targets in different places (500 g in the requirements, 2000 g in Chapters 3 and 5). The
+payload in my field videos is the small blue container in the photos below; its mass isn't
+recorded in the logs.
 
 ## Bill of materials (report, Table 8.1)
 

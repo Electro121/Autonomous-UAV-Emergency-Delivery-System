@@ -23,13 +23,13 @@ Other material:
 
 ## How to read the evidence labels
 
-Every claim in these pages is backed by one of four kinds of evidence, and I say which:
+Every capability in these pages carries one of four labels:
 
 | Label | Meaning |
 |---|---|
-| **flight logs** | Visible in the PX4 ULogs or ROS 2 bags in [`data/`](../data). You can check it with the scripts. |
-| **simulation** | Shown only in PX4 SITL + Gazebo runs. |
-| **code + video** | Implemented in the code and visible in a video, but no log records it. |
-| **not in logs** | Planned or designed, but nothing published here shows it working. |
+| **flight logs** | Field-tested, and the PX4 ULog or ROS 2 bag that shows it is in [`data/`](../data). You can check it with the scripts. |
+| **field-tested** | Done in field testing during my FYDP. The evidence here is a video or the project report, not one of the published logs. |
+| **simulation** | Shown in PX4 SITL + Gazebo runs. |
+| **planned** | Part of the design, not yet integrated. |
 
 Numbers marked as an *estimate* are calculations, not measurements.

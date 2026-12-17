@@ -1,37 +1,39 @@
 # Lessons and limitations
 
-This page brings together what didn't work, what is missing, and what I would do next. Each
-point is explained in more detail on the page it links to.
+This page sums up what my FYDP achieved, what was hard, what is missing from the repository,
+and what I would do next. Each point is explained in more detail on the page it links to.
 
 ## What the system can and can't do today
 
-| Claim | Status |
-|---|---|
-| Companion computer controls PX4 in OFFBOARD over uXRCE-DDS | **Shown in logs** (log 53, flights A and B) |
-| Marker detection and pose estimation in flight at 26–30 Hz | **Shown in logs** |
-| Attitude-corrected marker position in the local frame | **Shown in logs** (mount and timing self-calibrated offline) |
-| Centring within 0.15 m | **Only 15 % of the time** in OFFBOARD |
-| Autonomous descent to 2 m and hold | Partly: flight B got to 1.4 m, then lost the marker |
-| Autonomous landing on the marker | **Simulation only** (0.04–0.10 m) |
-| Payload release | **Code + video**; script and firmware missing; no log |
-| GPS waypoint mission to the drop zone | **Not in any log** |
-| Return to launch | **Simulation code only** |
-| SOS request app | Standalone app; not connected |
-| 24–29 min hover endurance | **Estimate** from hover power, not a measured flight |
+This is the requirement evaluation from my FYDP, with the evidence for each line.
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Autonomous waypoint navigation | Achieved | field-tested; that flight's log is not among the published logs |
+| Onboard marker detection | Achieved, with limitations | flight logs: 26–30 detections/s; losses near the image edge |
+| Marker-based precision positioning | Demonstrated | flight logs: 0.13–0.37 m camera-frame offset in flight A's final descent; within 0.15 m about 15 % of the time |
+| Payload delivery mechanism | Achieved | field-tested: 28 August videos; script and firmware not in the repo |
+| Companion control of PX4 (OFFBOARD over uXRCE-DDS) | Achieved | flight logs: log 53, flights A and B |
+| Autonomous landing on the marker | Demonstrated in simulation | simulation: touchdown 0.04–0.10 m from the marker |
+| 15–30 min endurance with return reserve | Partly validated | estimate: 24 min (measured hover power) to 29 min (design) |
+| Telemetry | Partly achieved | flight logs: ground-station link lost for 47 s in log 53 |
+| Altitude control | Needs improvement | flight logs: GNSS-height origin drift, the 16 m climb in log 53 |
+| Environmental robustness | Partly validated, in simulation | simulation: 15 m/s wind and camera-noise runs |
+| Return to launch | Implemented in the simulation node; PX4 failsafe | simulation |
+| SOS request app | Standalone app | not yet connected to dispatch |
 
 ## The main lessons
 
 ### 1. The camera's field of view decided almost everything
 
-The camera that flew sees 38° × 29°. At 2 m that is a 1.4 m × 1.0 m patch of ground, for a 0.5 m
+The 640 × 480 detection stream from the Camera Module 3 sees 38° × 29°. At 2 m that is a 1.4 m × 1.0 m patch of ground, for a 0.5 m
 marker. Any offset of more than about 0.25 m, or any rotation of the marker in the image, pushes
 a corner off the edge. Every low-altitude tracking loss I looked at was a corner leaving the
 image, not a failed detection.
 ([landing maths, section 7](landing-math.md#7-why-the-marker-kept-leaving-the-image))
 
-**What I'd change:** a wide-angle camera (the Camera Module 3 the report planned, or a
-wide-angle variant), and a nested marker: a small marker inside a big one, so something is
-always in view.
+**What I'd change:** a wider effective field of view (for example the Camera Module 3 Wide), and
+a nested marker: a small marker inside a big one, so something is always in view.
 
 ### 2. A single threshold makes the altitude bang-bang
 

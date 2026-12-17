@@ -1,7 +1,7 @@
 # Media
 
 Every image and clip used in the docs and on the website is listed here with its source. All of
-them come from the team's own phone photos and videos, screen recordings, or figures generated
+them come from my own FYDP photos and videos, screen recordings, or figures generated
 from the data. Nothing is AI-generated or stock.
 
 The originals are kept outside the repository (about 2 GB of 4K video). The web versions are

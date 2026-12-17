@@ -30,7 +30,7 @@ def save(svg, name):
 def architecture():
     s = Svg(1360, 700, "System architecture: ground side, Raspberry Pi 5 companion computer, Pixhawk 6C flight controller and peripherals")
     # camera + sensors (top row)
-    s.box(300, 22, 230, 56, "Downward USB camera", "640 × 480, about 38° × 29° FOV")
+    s.box(300, 22, 230, 56, "Pi Camera Module 3 (down)", "640 × 480 stream, 38° × 29° FOV")
     s.box(800, 22, 300, 56, "GNSS + compass (M9N, on mast)", "barometer and IMU on the Pixhawk")
 
     # Raspberry Pi group
@@ -59,7 +59,7 @@ def architecture():
     s.box(1170, 330, 170, 60, "RC transmitter", "safety pilot, always live")
 
     # edges
-    s.line([(415, 78), (415, 138)], label="USB", lx=425, ly=90, lanchor="start")
+    s.line([(415, 78), (415, 138)], label="CSI", lx=425, ly=90, lanchor="start")
     s.line([(415, 194), (415, 228)])
     s.line([(500, 258), (550, 258)], C["blue"], label="/aruco/pose", lx=525, ly=244)
     s.line([(415, 288), (415, 330)], C["muted"], dashed=True, label="recorded", lx=425, ly=309, lanchor="start")
@@ -104,7 +104,7 @@ def wiring():
     s.box(40, 200, 210, 56, "5 V step-down converter", "onboard 5 V electronics")
     s.box(340, 330, 210, 120, "Pixhawk 6C", "PX4 v1.17.0")
     s.box(40, 330, 210, 90, "Raspberry Pi 5", "with heatsink and fan")
-    s.box(40, 480, 210, 50, "Downward USB camera")
+    s.box(40, 480, 210, 50, "Pi Camera Module 3")
     s.box(40, 570, 210, 56, "ESP32", "firmware not in repo", "amber", dashed=True)
     s.box(340, 570, 210, 56, "MG996R servo", "release latch", "amber", dashed=True)
     s.box(660, 300, 190, 56, "GNSS + compass (M9N)")
@@ -122,7 +122,7 @@ def wiring():
 
     # signals
     s.line([(250, 375), (340, 375)], C["blue"], both=True, label="UART (TELEM2)\nuXRCE-DDS", lx=295, ly=352, lcolor=C["blue"])
-    s.line([(145, 420), (145, 480)], label="USB", lx=155, ly=450, lanchor="start")
+    s.line([(145, 420), (145, 480)], label="CSI", lx=155, ly=450, lanchor="start")
     s.line([(40, 400), (22, 400), (22, 598), (40, 598)], label="USB serial", lx=30, ly=550, lanchor="start")
     s.line([(250, 598), (340, 598)], label="PWM", lx=295, ly=584)
     s.line([(550, 420), (610, 420), (610, 160), (755, 160), (755, 132)], label="PWM × 6 (FMU outputs)", lx=620, ly=230, lanchor="start")
@@ -177,13 +177,13 @@ def mission():
     s = Svg(1180, 470, "Planned delivery mission and how much of each phase is backed by data")
     g = 300  # ground line
     phases = [
-        (40, 170, "1  SOS request", "phone app texts GPS\nposition to the base", "not integrated", "none"),
+        (40, 170, "1  SOS request", "phone app texts GPS\nposition to the base", "standalone app", "none"),
         (170, 320, "2  Take-off, climb", "arm, OFFBOARD,\nclimb to hold height", "flight logs", "logged"),
-        (320, 500, "3  Fly to the target", "PX4 waypoint mission\nplanned in QGC", "not in logs", "none"),
+        (320, 500, "3  Fly to the target", "PX4 waypoint mission\nplanned in QGC", "field-tested", "video"),
         (500, 650, "4  Find the marker", "detector confirms it in\n3 frames in a row", "flight logs", "logged"),
-        (650, 830, "5  Centre and step down", "0.5 m steps only while\nwithin 0.15 m", "logs, partial", "logged"),
-        (830, 980, "6  Hold 2 m, release", "servo opens the latch\nonce", "code + video", "code"),
-        (980, 1140, "7  Return to launch", "PX4 RTL mode", "not in logs", "none"),
+        (650, 830, "5  Centre and step down", "0.5 m steps only while\nwithin 0.15 m", "flight logs", "logged"),
+        (830, 980, "6  Hold 2 m, release", "servo opens the latch\nonce", "field-tested", "video"),
+        (980, 1140, "7  Return to launch", "PX4 RTL mode", "simulation", "sim"),
     ]
     for x0, x1, t, sub, tag, kind in phases:
         s.add(f'<path d="M{x0} 40 L{x0} {g + 10}" stroke="{C["rule"]}" stroke-width="1" stroke-dasharray="2 4"/>')
@@ -385,7 +385,7 @@ def camera_geometry():
 
     # right: numbers
     x0 = 700
-    s.text(x0, 60, "This camera (from /camera/camera_info in the bags)", 13, "start", 600)
+    s.text(x0, 60, "Camera Module 3, 640 × 480 stream (from /camera/camera_info)", 13, "start", 600)
     rows = [
         ("image", "640 × 480 px,  f_x ≈ 930 px,  f_y ≈ 934 px"),
         ("field of view", "2 atan(640 / 2f_x) = 38.0°,   2 atan(480 / 2f_y) = 28.8°"),

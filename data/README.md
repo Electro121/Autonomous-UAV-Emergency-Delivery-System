@@ -14,7 +14,7 @@ Delivery* (submitted to *Drones*). The deposit's own description is kept in
 
 The simulation runs are in `simulation/runs/`.
 
-**Dates:** the Raspberry Pi clock stamps the bags 26 Aug 2026. The team's records give 28 Aug 2026, and
+**Dates:** the Raspberry Pi clock stamps the bags 26 Aug 2026. The project records give 28 Aug 2026, and
 the Pi clock could not be verified.
 
 **Frames and units:** times are seconds since the start of each log. Heights are EKF2 local NED (z

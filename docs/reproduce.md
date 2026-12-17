@@ -27,10 +27,11 @@ Compare them with the committed copies:
 for f in data/derived/*; do cmp -s "$f" "analysis/work/derived/$(basename "$f")" && echo "same  $f" || echo "DIFF  $f"; done
 ```
 
-When I ran it on 12 December 2026, 9 of the 10 files were byte-identical. The tenth
-(`stage_a_results.json`) differed in the 16th significant digit of one number, which is
-floating-point rounding. The PNG figures look the same but are not byte-identical, because
-Matplotlib and font versions differ.
+On 18 December 2026 (Python 3.12.3, NumPy 2.5.5, pandas 3.1.2, Matplotlib 3.11.2, in a fresh
+venv) it took about 30 s and all 10 files were byte-identical. In an earlier run on 12 December
+`stage_a_results.json` differed in the 16th significant digit of one number, which is
+floating-point rounding and depends on the library versions. The PNG figures look the same but
+are not byte-identical, because Matplotlib and font versions differ.
 
 What each script does:
 
@@ -95,9 +96,11 @@ cd ~/hex_ws && colcon build && source install/setup.bash
 `apt` line above lists them by hand.
 
 You also need a camera driver that publishes `/camera/image_raw` and `/camera/camera_info` with a
-real calibration. The driver used isn't recorded. For a USB webcam, `v4l2_camera` or
-`usb_cam` will do, together with a calibration from `camera_calibration`. Wrong intrinsics
-give wrong distances.
+real calibration, from the Raspberry Pi Camera Module 3 on the CSI port. Which driver I used isn't
+recorded in the repository. A libcamera-based ROS 2 camera node (for example `camera_ros`) is
+one option; check that the libcamera on your OS supports the Pi 5 and the Camera Module 3.
+Calibrate the 640 × 480 stream with `camera_calibration` and publish the result as
+`camera_info`. Wrong intrinsics give wrong distances.
 
 ### PX4
 

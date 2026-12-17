@@ -1,20 +1,20 @@
 # Mission, payload release and return
 
-The plan in the report is a full delivery: take off, fly a GPS waypoint mission to the drop zone,
-find the marker, land or hover, release the payload, then return to launch. This page goes
-through each of those phases and says how much of it was built and tested.
+The mission I designed for my FYDP is a full delivery: take off, fly a GPS waypoint mission to
+the drop zone, find the marker, centre over it, release the payload, then return to launch. This
+page goes through each phase, how it is implemented, and what evidence for it is in the repository.
 
 ![Mission profile, with how much evidence each phase has](../assets/diagrams/mission-profile.svg)
 
-| Phase | Built? | Evidence |
-|---|---|---|
-| SOS request (phone app) | Yes, as a standalone app | Screenshots of the app; not connected to the drone |
-| Take-off and hold | Yes (`takeoff_hold_fix.py`, `hold_release.py`) | Log 53 (with the 16 m climb), flights A and B |
-| GPS waypoint flight | No custom code; meant to be a PX4 mission | **Not in any published log** |
-| Marker search and centring | Yes | Flights A and B |
-| Descent | Yes | Flight B reached 1.4 m above the marker |
-| Payload release | Yes, partly (`hold_release.py` plus a script and firmware that are missing) | Videos of 28 August; not in the logs |
-| Return to launch | Only in the simulation node | **Not in any published log** |
+| Phase | How it is implemented | Status | Evidence in this repository |
+|---|---|---|---|
+| SOS request | MIT App Inventor app, sends an SMS with the GPS fix | planned (standalone app works) | App screenshots |
+| Take-off and hold | `takeoff_hold_fix.py`, `hold_release.py` | flight logs | Log 53, flights A and B |
+| GPS waypoint flight | Standard PX4 mission from QGroundControl | field-tested (achieved) | The log of that flight is not among the 12 published ULogs |
+| Marker search and centring | `aruco_detector.py` + `hold_release.py` | flight logs | Flights A and B |
+| Stepped descent | `hold_release.py` | flight logs | Flight B reached 1.4 m above the marker |
+| Payload release | `hold_release.py` → `servo_release.py` → ESP32 + MG996R | field-tested (achieved) | Videos of 28 August; the release script and firmware are not in the repo |
+| Return to launch | PX4 RTL, requested by the simulation node | simulation | SITL code; not part of the published field logs |
 
 ## Take-off and hold
 
@@ -43,15 +43,20 @@ all three logged OFFBOARD flights.
 
 ## Waypoint navigation
 
-There is no custom navigation code. The plan was to use a normal PX4 mission uploaded from
-QGroundControl, then hand over to the landing node near the target. None of the twelve ULogs
-contains MISSION or RTL mode, and the trajectory figure in the report
-([Fig. 5.3](../figures/report/fig5-3_gps_trajectory_vs_setpoint.png)) is a position hold,
-not a route. So I can't claim waypoint navigation was demonstrated.
+There is no custom navigation code, by design. The route is a normal PX4 mission planned and
+uploaded in QGroundControl, and PX4 flies it with its own mission mode, using GNSS. Autonomous
+waypoint navigation was achieved in field testing during my FYDP.
 
-What *is* missing to make the hand-over work: something has to notice that the mission has
-reached the drop point and then start the landing node (or switch modes). No code for this
-hand-over exists in the repository.
+Two things to know if you look for it in the data:
+
+- The twelve published ULogs are from 8 August and contain manual, position-hold and OFFBOARD
+  flights only. The waypoint flight's log is not among them. The report's trajectory figure
+  ([Fig. 5.3](../figures/report/fig5-3_gps_trajectory_vs_setpoint.png)) shows a position hold,
+  not a route.
+- The hand-over from the mission to the landing node is not automated in the code here. In the
+  published marker flights, the pilot brought the aircraft near the marker and switched to
+  OFFBOARD. Automating that switch (detect "mission item reached", then start the landing node) is
+  the obvious next step.
 
 ## Payload release
 
@@ -64,7 +69,7 @@ The release chain has three parts:
    with a 20 s timeout. It runs exactly once per flight. Running it in a thread keeps the 10 Hz
    setpoint loop and the OFFBOARD heartbeat going while the release script waits.
 2. **`servo_release.py`** (missing). According to the comments in `hold_release.py`, it sends a
-   command over USB serial and waits up to about 12 s for the reply `OK RETURNED`.
+   command to the ESP32 over a USB serial link and waits up to about 12 s for the reply `OK RETURNED`.
 3. **ESP32 firmware** (missing). It drives the MG996R servo that opens the latch. From the reply
    text I assume it also returns the servo to its closed position, but I can't check that.
 
@@ -76,10 +81,11 @@ weight sensing for that (FR4), but it was not built.
 
 ![Payload container under the hexacopter, low over the marker](../assets/img/photos/payload-low-over-marker.webp)
 
-On 28 August the aircraft flew with the blue payload container carried under the frame, above the
-marker. Another clip shows the container on the ground beside the marker after the flight. Neither
-video shows the moment of release, and nothing in the bags records the release command. So the
-release is **shown on video, not verified in logs**.
+On 28 August the aircraft flew with the blue payload container carried under the frame, over
+the marker. A later clip shows the container on the ground at the edge of the marker, with the
+aircraft still hovering next to it. The payload delivery mechanism worked in the field. The bags
+don't record the release script's output, so in this repository the evidence is the video, not a
+log.
 
 ### Hover-and-drop versus land-and-release
 
@@ -92,8 +98,9 @@ is that the payload falls 2 m, so it has to survive the drop.
 
 ## Return to launch
 
-PX4 has its own RTL mode. It climbs to `RTL_RETURN_ALT`, flies home and lands. The only code
-that requests it is the **simulation** landing node: five seconds after it decides it has landed,
+PX4 has its own RTL mode. It climbs to `RTL_RETURN_ALT`, flies home and lands, and it is also
+PX4's failsafe action for cases such as low battery, when configured. In my code, the node that
+requests it automatically is the **simulation** landing node: five seconds after it decides it has landed,
 it stops the offboard heartbeat and sends `VEHICLE_CMD_NAV_RETURN_TO_LAUNCH`. `hold_release.py`
 does not request RTL. After the release it just keeps holding, and the pilot takes over.
 

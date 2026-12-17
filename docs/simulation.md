@@ -84,15 +84,15 @@ Recomputing from the CSVs turned up some errors in the report, which I've fixed 
 
 The full list is in [known issues, section C](KNOWN_ISSUES.md#c-report-draft-docsreportfydp_final_report_draftpdf).
 
-## Why we chose the multirotor
+## Why I chose the multirotor
 
 The report weighs landing precision, robustness, cost and mechanical complexity (Section 4.5).
 In these runs the multirotor landed closer to the marker (0.04–0.06 m against 0.10 m) and still
 landed with a noisy camera, while the VTOL did not. The VTOL did handle crosswind on take-off
-better (pitch RMS 3.15° against 8.15°). A multirotor is also simpler to build and maintain. So the
-multirotor won.
+better (pitch RMS 3.15° against 8.15°). A multirotor is also simpler to build and maintain. So the multirotor was
+selected for the build.
 
-The simulation used a quadcopter, but we built a **hexacopter**. The report's reasoning
+The simulation used a quadcopter, but I built a **hexacopter**. The report's reasoning
 (Section 4.3) is that the landing code only sends position setpoints, so the number of rotors
 doesn't change it; PX4 handles the motors. Six rotors also give more thrust margin, which helps
 with disturbance rejection and payload, and some tolerance to a motor failure. I haven't tested
@@ -104,7 +104,7 @@ It is worth being clear about why the simulation looked so much better than the 
 
 | | Simulation | Field |
 |---|---|---|
-| Camera | Gazebo rendered camera | 38° × 29° USB webcam, real lighting and motion |
+| Camera | Gazebo rendered camera | Camera Module 3, 640 × 480 stream at 38° × 29°, real lighting and motion |
 | Height reference | perfect | GNSS height with metres of drift |
 | Airframe | PX4's x500 quadcopter model | 3.8 kg hexacopter |
 | Wind | none, or 15 m/s set in the simulator | real wind, not measured |

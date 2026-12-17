@@ -25,6 +25,8 @@ C = {
     "red_fill": "#F8E6E4",
     "grey_fill": "#ECEBE7",
     "power": "#A8322D",
+    "teal": "#1E6B5C",
+    "teal_fill": "#E3F1EE",
 }
 
 
@@ -131,7 +133,7 @@ class Svg:
                  "sim": (C["blue_fill"], C["blue"]),
                  "code": (C["amber_fill"], C["amber"]),
                  "none": (C["grey_fill"], C["muted"]),
-                 "video": (C["fill"], C["ink"])}
+                 "video": (C["teal_fill"], C["teal"])}
         fill, stroke = fills[kind]
         w = 7.0 * len(s) + 14
         self.add(f'<rect x="{x}" y="{y}" width="{w:.0f}" height="20" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="1"/>')

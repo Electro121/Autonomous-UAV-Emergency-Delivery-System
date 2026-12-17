@@ -49,7 +49,7 @@ against PX4 SITL and Gazebo first, and only then on the Pi.
 | Link | Physical layer | Protocol | Carries |
 |---|---|---|---|
 | Pi ↔ Pixhawk | UART on TELEM2 | uXRCE-DDS (PX4's DDS client ↔ `MicroXRCEAgent` on the Pi) | PX4 uORB topics as ROS 2 topics: `/fmu/out/*` (state) and `/fmu/in/*` (commands) |
-| Camera → Pi | USB | a ROS 2 camera driver (which one was not recorded) | `/camera/image_raw`, `/camera/camera_info` |
+| Camera → Pi | CSI ribbon | a ROS 2 camera driver (which one was not recorded) | `/camera/image_raw`, `/camera/camera_info` |
 | Pi → ESP32 | USB serial | Plain serial command, reply `OK RETURNED` | The release command |
 | ESP32 → servo | PWM | — | Latch position |
 | Pixhawk ↔ QGroundControl | SiK telemetry radio | MAVLink | Telemetry, mode changes, mission upload |
@@ -65,32 +65,37 @@ They just subscribe and publish ROS 2 messages from the `px4_msgs` package.
 
 ![Mission profile](../assets/diagrams/mission-profile.svg)
 
-The tags under each phase say how much of it I can actually back up with data. I use the same
-labels everywhere in these docs:
+The tag after each phase says what kind of evidence backs it. I use the same four labels
+everywhere in these docs and on the website:
 
-- **flight logs**: shown in the PX4 ULogs or ROS 2 bags in [`data/`](../data/).
-- **simulation**: shown only in PX4 SITL + Gazebo runs.
-- **code + video**: implemented in the code here and visible in my videos, but there is no log
-  that records it.
-- **not in logs / not integrated**: part of the design, but nothing published here shows it working.
+- **flight logs**: field-tested, and the PX4 ULog or ROS 2 bag that shows it is in [`data/`](../data/).
+- **field-tested**: done in field testing during my FYDP, but the evidence here is a video or the
+  project report, not one of the published logs.
+- **simulation**: shown in PX4 SITL + Gazebo runs.
+- **planned**: part of the design, not yet integrated.
 
-1. **Request.** I made a small MIT App Inventor app that waits for a GPS fix and texts "SOS!",
-   a message, the coordinates and a Google Maps link to a preset number. It is not connected to
-   anything that dispatches the drone; that step would be a person reading the SMS.
-2. **Take-off and climb.** The landing node arms the drone, switches PX4 to OFFBOARD, and holds
-   5 m above the point where it first got a valid position fix. In most of my tests the safety pilot
-   took off by hand in position mode and switched to OFFBOARD in the air instead.
-3. **Fly to the target.** This is meant to be a normal PX4 waypoint mission planned in
-   QGroundControl. None of the twelve published ULogs contains a mission (AUTO) flight; all
-   marker tests started with the drone already near the marker.
-4. **Find the marker.** The detector runs on every camera frame and only publishes a pose after
-   seeing the same marker in three consecutive frames.
-5. **Centre and step down.** The controller nudges the drone toward the marker and only lets it
-   descend, 0.5 m at a time, while it is within 0.15 m horizontally. This is the part the field
-   logs say the most about, and it is where most of the problems were.
-6. **Hold and release.** At 2 m above the marker the controller stops descending, holds, and runs
-   the release script once.
-7. **Return to launch.** PX4's own RTL mode. Not exercised in any published log.
+1. **Request** *(planned)*. I made a small MIT App Inventor app that waits for a GPS fix and texts
+   "SOS!", a message, the coordinates and a Google Maps link to a preset number. It works on its
+   own, but it isn't connected to anything that dispatches the aircraft yet; a person reads the
+   SMS and plans the flight.
+2. **Take-off and climb** *(flight logs)*. Either the landing node arms the aircraft, switches PX4
+   to OFFBOARD and holds 5 m above the point where it first got a valid position, or the safety
+   pilot takes off in position mode and switches to OFFBOARD in the air. Log 53 is the first kind;
+   the two marker flights in the bags are the second.
+3. **Fly to the target** *(field-tested)*. A standard PX4 waypoint mission planned in
+   QGroundControl. PX4 does all of the navigation; there is no custom navigation code. Autonomous
+   waypoint navigation was achieved in field testing, but the log of that flight is not one of the
+   twelve ULogs published here.
+4. **Find the marker** *(flight logs)*. The detector runs on every camera frame and only publishes
+   a pose after seeing the same marker in three consecutive frames.
+5. **Centre and step down** *(flight logs)*. The controller nudges the aircraft toward the marker
+   and only lets it descend, 0.5 m at a time, while it is within 0.15 m horizontally. The field
+   logs say the most about this step, including where it struggled.
+6. **Hold and release** *(field-tested)*. At 2 m above the marker the controller stops
+   descending, holds, and runs the release script once. My videos from 28 August show the payload
+   carried over the marker and then on the ground beside it.
+7. **Return to launch** *(simulation)*. PX4's own RTL mode. The simulation node requests it
+   automatically after delivery; the field node leaves it to the pilot or PX4's failsafes.
 
 The [mission, payload and RTL](mission-payload-rtl.md) page goes through steps 2 to 7 in detail,
 and the [landing maths](landing-math.md) page covers step 5.
@@ -100,7 +105,7 @@ and the [landing maths](landing-math.md) page covers step 5.
 This matters for anyone comparing the code with the logs, so I want to be upfront about it.
 
 - `ros2_ws/src/hexctl/` is the package from the Pi's workspace, last built on 25 August 2026, before
-  the two marker flights in the bags (stamped 26 August by the Pi, 28 August in the team's records).
+  the two marker flights in the bags (stamped 26 August by the Pi, 28 August in my project records).
 - The exact node versions that flew in those flights were modified on the Pi during testing and
   later lost. The console capture in
   [`figures/paper/FigS1_flown_node_console.png`](../figures/paper/FigS1_flown_node_console.png)

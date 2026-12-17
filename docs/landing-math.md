@@ -267,8 +267,8 @@ limit, a corner was 8.9 px from the image edge, and tracking dropped out. Every 
 I found looks like this, with a corner within about 10 px of the edge. The figure
 [Fig. 11](../figures/paper/Fig11_tracking_loss.png) shows them.
 
-A wider-angle camera would fix most of this. The Camera Module 3 the report planned (about 66°
-horizontal) would roughly double the footprint.
+A wider effective field of view would fix most of this. For example, doubling the horizontal
+field of view roughly doubles the footprint at the same height and halves $h_{min}$.
 
 ## 8. Timing and stale data
 

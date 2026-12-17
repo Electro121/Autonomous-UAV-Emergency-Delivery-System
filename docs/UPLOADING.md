@@ -34,6 +34,6 @@ and link the Zenodo DOI from `data/README.md`. Then `analysis/reproduce.sh` need
 back into the same folders.
 
 ### Before making it public
-- Choose a licence (see the README's *Licence* section).
+- Code is under the MIT licence in `LICENSE`. Data and figures still need their own licence
+  (CC BY 4.0 is proposed; see the README's *Licence* section).
 - The raw logs contain the GNSS location of the test field.
-- Replace the `[PLACEHOLDER]` entries in `README.md` and `media/README.md`.
