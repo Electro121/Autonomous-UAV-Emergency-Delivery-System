@@ -1,6 +1,8 @@
 # Simulation
 
-The platforms were compared in **PX4 SITL + Gazebo + ROS 2** (report, Chapter 2).
+The platforms were compared in **PX4 SITL + Gazebo + ROS 2** (report, Chapter 2). Results, the
+differences from the field code and the corrections to the report are explained in
+[docs/simulation.md](../docs/simulation.md). This file only lists what is in the folder.
 
 | Folder | Contents |
 |--------|----------|
@@ -59,4 +61,4 @@ python3 simulation/ros2_nodes_base/aruco_landing.py
 python3 simulation/ros2_nodes_base/mission_controller_copy.py
 ```
 
-The simulation demo video is linked in the main README.
+The simulation demo video is on YouTube: <https://youtu.be/0DffBvsbjrU>.

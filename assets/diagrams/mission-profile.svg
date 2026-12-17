@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 470" width="1180" height="470" role="img" aria-label="Planned delivery mission and how much of each phase is backed by data">
+<title>Planned delivery mission and how much of each phase is backed by data</title>
+<defs><marker id="ah-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#22262C"/></marker><marker id="as-k" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#22262C"/></marker><marker id="ah-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F5AA6"/></marker><marker id="as-b" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F5AA6"/></marker><marker id="ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A8322D"/></marker><marker id="as-r" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#A8322D"/></marker><marker id="ah-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5E6570"/></marker><marker id="as-m" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5E6570"/></marker><marker id="ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D4F"/></marker><marker id="as-g" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D4F"/></marker><marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A6A00"/></marker><marker id="as-a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A6A00"/></marker></defs>
+<rect width="100%" height="100%" fill="#FDFCF9"/>
+<path d="M40 40 L40 310" stroke="#C9C5BC" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="105.0" y="350.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#22262C" text-anchor="middle" dominant-baseline="middle">1  SOS request</text>
+<text x="105.0" y="380.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">phone app texts GPS</text>
+<text x="105.0" y="395.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">position to the base</text>
+<rect x="49.0" y="420" width="112" height="20" rx="10" fill="#ECEBE7" stroke="#5E6570" stroke-width="1"/>
+<text x="105.0" y="430.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">not integrated</text>
+<path d="M170 40 L170 310" stroke="#C9C5BC" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="245.0" y="350.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#22262C" text-anchor="middle" dominant-baseline="middle">2  Take-off, climb</text>
+<text x="245.0" y="380.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">arm, OFFBOARD,</text>
+<text x="245.0" y="395.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">climb to hold height</text>
+<rect x="199.5" y="420" width="91" height="20" rx="10" fill="#E8F3EC" stroke="#2E7D4F" stroke-width="1"/>
+<text x="245.0" y="430.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#2E7D4F" text-anchor="middle" dominant-baseline="middle">flight logs</text>
+<path d="M320 40 L320 310" stroke="#C9C5BC" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="410.0" y="350.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#22262C" text-anchor="middle" dominant-baseline="middle">3  Fly to the target</text>
+<text x="410.0" y="380.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">PX4 waypoint mission</text>
+<text x="410.0" y="395.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">planned in QGC</text>
+<rect x="364.5" y="420" width="91" height="20" rx="10" fill="#ECEBE7" stroke="#5E6570" stroke-width="1"/>
+<text x="410.0" y="430.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">not in logs</text>
+<path d="M500 40 L500 310" stroke="#C9C5BC" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="575.0" y="350.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#22262C" text-anchor="middle" dominant-baseline="middle">4  Find the marker</text>
+<text x="575.0" y="380.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">detector confirms it in</text>
+<text x="575.0" y="395.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">3 frames in a row</text>
+<rect x="529.5" y="420" width="91" height="20" rx="10" fill="#E8F3EC" stroke="#2E7D4F" stroke-width="1"/>
+<text x="575.0" y="430.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#2E7D4F" text-anchor="middle" dominant-baseline="middle">flight logs</text>
+<path d="M650 40 L650 310" stroke="#C9C5BC" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="740.0" y="350.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#22262C" text-anchor="middle" dominant-baseline="middle">5  Centre and step down</text>
+<text x="740.0" y="380.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">0.5 m steps only while</text>
+<text x="740.0" y="395.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">within 0.15 m</text>
+<rect x="687.5" y="420" width="105" height="20" rx="10" fill="#E8F3EC" stroke="#2E7D4F" stroke-width="1"/>
+<text x="740.0" y="430.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#2E7D4F" text-anchor="middle" dominant-baseline="middle">logs, partial</text>
+<path d="M830 40 L830 310" stroke="#C9C5BC" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="905.0" y="350.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#22262C" text-anchor="middle" dominant-baseline="middle">6  Hold 2 m, release</text>
+<text x="905.0" y="380.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">servo opens the latch</text>
+<text x="905.0" y="395.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">once</text>
+<rect x="856.0" y="420" width="98" height="20" rx="10" fill="#FBF1DA" stroke="#9A6A00" stroke-width="1"/>
+<text x="905.0" y="430.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#9A6A00" text-anchor="middle" dominant-baseline="middle">code + video</text>
+<path d="M980 40 L980 310" stroke="#C9C5BC" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="1060.0" y="350.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#22262C" text-anchor="middle" dominant-baseline="middle">7  Return to launch</text>
+<text x="1060.0" y="388.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">PX4 RTL mode</text>
+<rect x="1014.5" y="420" width="91" height="20" rx="10" fill="#ECEBE7" stroke="#5E6570" stroke-width="1"/>
+<text x="1060.0" y="430.5" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">not in logs</text>
+<path d="M1140 40 L1140 310" stroke="#C9C5BC" stroke-width="1" stroke-dasharray="2 4"/>
+<path d="M30 300 L1150 300" stroke="#22262C" stroke-width="1.5"/>
+<path d="M 120 300 L 200 120 L 320 110 L 500 110 L 560 150 L 650 150 L 690 150 L 700 175 L 740 175 L 750 200 L 790 200 L 800 225 L 830 225 L 980 225 L 1010 110 L 1100 110 L 1120 300" fill="none" stroke="#1F5AA6" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="100" y="294" width="40" height="6" fill="#22262C"/>
+<text x="120.0" y="318.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">home</text>
+<rect x="880" y="294" width="50" height="6" fill="#22262C"/>
+<text x="905.0" y="318.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#5E6570" text-anchor="middle" dominant-baseline="middle">marker</text>
+<path d="M905 232 L905 288" stroke="#9A6A00" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#ah-a)"/>
+<text x="912.0" y="262.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#9A6A00" text-anchor="start" dominant-baseline="middle" paint-order="stroke" stroke="#FDFCF9" stroke-width="4" stroke-linejoin="round">payload</text>
+<text x="260.0" y="98.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1F5AA6" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FDFCF9" stroke-width="4" stroke-linejoin="round">hold height = home − 5 m</text>
+<text x="905.0" y="212.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1F5AA6" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FDFCF9" stroke-width="4" stroke-linejoin="round">2 m above marker</text>
+<text x="740.0" y="130.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1F5AA6" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FDFCF9" stroke-width="4" stroke-linejoin="round">0.5 m steps</text>
+<text x="40.0" y="24.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5E6570" text-anchor="start" dominant-baseline="middle" font-style="italic">Height profile is schematic, not to scale.</text>
+</svg>

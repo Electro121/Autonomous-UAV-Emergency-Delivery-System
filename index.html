@@ -1,626 +1,677 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Autonomous Emergency Supply Delivery UAV</title>
-  <meta name="description" content="A six-rotor drone that flies to a relief point, finds a printed marker on the ground with its camera and lines itself up to deliver emergency supplies. Design, simulation and field results.">
-  <meta name="theme-color" content="#0b1118">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Autonomous Emergency Supply Delivery UAV">
-  <meta property="og:description" content="A marker-guided delivery hexacopter built with PX4, ROS 2 and onboard computer vision.">
-  <meta property="og:image" content="assets/img/og-image.jpg">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/img/hero.webp" imagesrcset="assets/img/hero-sm.webp 800w, assets/img/hero.webp 1600w" imagesizes="100vw">
-  <link rel="stylesheet" href="assets/css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marker-guided emergency delivery hexacopter</title>
+<meta name="description" content="A PX4 and ROS 2 hexacopter that tries to find an ArUco marker, centre over it and release a payload. How it works, the maths, and what the flight logs show.">
+<meta name="theme-color" content="#FCFBF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17191D" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Marker-guided emergency delivery hexacopter">
+<meta property="og:description" content="PX4 + ROS 2 + ArUco precision delivery, with the maths and an honest look at the flight logs.">
+<meta property="og:image" content="assets/img/og-image.jpg">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<script defer src="assets/js/main.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<!-- ================= NAV ================= -->
-<header class="nav" id="top">
-  <div class="nav__inner">
-    <a class="brand" href="#top" aria-label="Back to top">
-      <img src="assets/img/favicon.svg" alt="" width="28" height="28">
-      <span>Relief<span class="accent">UAV</span></span>
-    </a>
-    <button class="nav__toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-      <span></span><span></span><span></span>
-    </button>
-    <nav id="nav-links" class="nav__links" aria-label="Sections">
-      <a href="#problem">Problem</a>
-      <a href="#solution">Solution</a>
-      <a href="#how">How it works</a>
-      <a href="#demos">Videos</a>
-      <a href="#landing">Precision landing</a>
-      <a href="#tech">Tech</a>
-      <a href="#results">Results</a>
-      <a href="#gallery">Gallery</a>
-    </nav>
-  </div>
+<header class="bar">
+  <a class="bar__title" href="#top">Marker-guided delivery hexacopter</a>
+  <span class="bar__spacer"></span>
+  <a class="bar__link bar__link--hide" href="https://github.com/Electro121/Autonomous-UAV-Emergency-Delivery-System">Source on GitHub</a>
+  <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch colour theme">
+    <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <span class="theme-toggle__label">Dark</span>
+  </button>
 </header>
+
+<div class="layout">
+
+<details class="toc" open>
+  <summary>Contents</summary>
+  <nav aria-label="Contents">
+    <ol>
+      <li><a href="#top">Introduction</a></li>
+      <li><a href="#status">Where it stands</a></li>
+      <li><a href="#system">How the system fits together</a></li>
+      <li><a href="#hardware">Hardware</a></li>
+      <li><a href="#software">Software</a></li>
+      <li><a href="#maths">Landing maths</a></li>
+      <li class="toc__sub"><a href="#maths-pose">Marker pose</a></li>
+      <li class="toc__sub"><a href="#maths-frames">Frames</a></li>
+      <li class="toc__sub"><a href="#maths-control">Control law</a></li>
+      <li class="toc__sub"><a href="#maths-fov">Field of view</a></li>
+      <li><a href="#mission">Mission, payload, return</a></li>
+      <li><a href="#simulation">Simulation</a></li>
+      <li><a href="#field">Field tests</a></li>
+      <li><a href="#lessons">Lessons and limitations</a></li>
+      <li><a href="#reproduce">Reproduce it</a></li>
+      <li><a href="#sources">Sources and media</a></li>
+    </ol>
+  </nav>
+  <p class="toc__foot">The same content, in more detail, is in <a href="https://github.com/Electro121/Autonomous-UAV-Emergency-Delivery-System/tree/main/docs">the docs folder</a>.</p>
+</details>
 
 <main id="main">
 
-<!-- ================= HERO ================= -->
-<section class="hero">
-  <picture class="hero__bg">
-    <source srcset="assets/img/hero-sm.webp 800w, assets/img/hero.webp 1600w" sizes="100vw" type="image/webp">
-    <img src="assets/img/hero.webp" alt="The hexacopter standing on a grass test field" width="1600" height="900" fetchpriority="high">
-  </picture>
-  <div class="hero__shade"></div>
-  <div class="wrap hero__content">
-    <p class="eyebrow">Engineering project · Autonomous UAV</p>
-    <h1>A drone that carries emergency supplies to places roads can't reach</h1>
-    <p class="lead">
-      I designed and built a six-rotor drone that flies to a relief point on its own,
-      looks for a printed marker on the ground with a downward-facing camera, and lines itself up
-      over it to drop off supplies. This page explains why I built it, how it works, and what
-      happened when it left the simulator and flew for real.
-    </p>
-    <div class="hero__cta">
-      <a class="btn btn--primary" href="#demos">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-        Watch the demonstration
-      </a>
-      <a class="btn btn--ghost" href="#how">Explore how it works</a>
-    </div>
-    <ul class="hero__facts">
-      <li><strong>6</strong><span>rotors (hexacopter)</span></li>
-      <li><strong>Onboard</strong><span>vision on a Raspberry Pi 5</span></li>
-      <li><strong>Open-source</strong><span>PX4 autopilot + ROS 2</span></li>
-      <li><strong>&lt;100k</strong><span>BDT in hardware parts</span></li>
-    </ul>
+<!-- ============ INTRO ============ -->
+<header class="intro" id="top">
+  <h1>A hexacopter that looks for a marker and drops off supplies</h1>
+  <p class="standfirst">
+    This was our final-year design project. The aircraft is meant to fly to a drop point, find a
+    printed ArUco marker with a downward camera, centre itself over it and release a small payload.
+    PX4 on a Pixhawk&nbsp;6C does the flying, and ROS&nbsp;2 on a Raspberry&nbsp;Pi&nbsp;5 does the looking.
+    This page explains how it works, the maths behind the landing, and what the flight logs
+    actually show, including the parts that didn't work.
+  </p>
+  <p class="byline">Built and flown in Bangladesh, July to August 2026. PX4 v1.17, ROS 2 Jazzy, OpenCV 4.6.</p>
+
+  <figure class="hero-photo">
+    <picture>
+      <source srcset="assets/img/photos/hover-payload-over-marker-sm.webp 960w, assets/img/photos/hover-payload-over-marker.webp 1920w" sizes="(max-width: 1000px) 100vw, 60rem" type="image/webp">
+      <img src="assets/img/photos/hover-payload-over-marker.webp" width="1920" height="1080" alt="The hexacopter hovering low over grass next to a printed ArUco marker held down with bricks, with a blue payload container under its frame" fetchpriority="high">
+    </picture>
+    <figcaption>The aircraft with the blue payload container, hovering beside the marker on the test field (frame from a phone video, 28 August 2026).</figcaption>
+  </figure>
+</header>
+
+<!-- ============ STATUS ============ -->
+<section id="status" aria-labelledby="h-status">
+  <h2 id="h-status">Where it stands</h2>
+  <p>
+    I want to be clear about this before anything else. Each part of the system below is marked
+    with the strongest evidence I have for it. <span class="ev ev--logged">flight logs</span> means
+    you can check it in the PX4 or ROS&nbsp;2 logs in the repository.
+    <span class="ev ev--sim">simulation</span> means it worked only in PX4 SITL with Gazebo.
+    <span class="ev ev--code">code + video</span> means it is implemented and appears in a video,
+    but no log records it. <span class="ev ev--none">not in logs</span> means it was designed,
+    but nothing published shows it working.
+  </p>
+
+  <div class="table-wrap">
+    <table class="ledger">
+      <thead><tr><th>Part</th><th>What happened</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>Pi controls PX4 in OFFBOARD</td><td>Worked in three flights; position held to 0.11&nbsp;m mean error in log&nbsp;53</td><td><span class="ev ev--logged">flight logs</span></td></tr>
+        <tr><td>Marker detection in flight</td><td>26–30 detections per second while the marker was in view</td><td><span class="ev ev--logged">flight logs</span></td></tr>
+        <tr><td>Centring within 0.15&nbsp;m</td><td>Only about 15&nbsp;% of the time in OFFBOARD</td><td><span class="ev ev--logged">flight logs</span></td></tr>
+        <tr><td>Descent towards the marker</td><td>Got down to 1.4&nbsp;m above it once, then lost it from view</td><td><span class="ev ev--logged">flight logs</span></td></tr>
+        <tr><td>Landing on the marker</td><td>Touched down 0.04–0.10&nbsp;m from it</td><td><span class="ev ev--sim">simulation</span></td></tr>
+        <tr><td>Payload release</td><td>Servo release coded; payload seen under the aircraft and later beside the marker</td><td><span class="ev ev--code">code + video</span></td></tr>
+        <tr><td>GPS waypoint mission</td><td>Planned as a standard PX4 mission; no log contains one</td><td><span class="ev ev--none">not in logs</span></td></tr>
+        <tr><td>Return to launch</td><td>Requested only by the simulation node</td><td><span class="ev ev--none">not in logs</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    Every logged OFFBOARD flight ended the same way. PX4 failed safe to position mode and the
+    safety pilot landed by hand. There were three main reasons. The camera sees only 38°&nbsp;×&nbsp;29°,
+    so the marker slipped out of view. The GNSS-based height drifted by metres. And the altitude rule
+    kept switching between "step down" and "go back up". The rest of this page explains each one.
+  </p>
+
+  <dl class="facts">
+    <div><dt>Flight logs</dt><dd>12 <small>PX4 ULogs</small></dd></div>
+    <div><dt>Marker flights</dt><dd>2 <small>ROS 2 bags</small></dd></div>
+    <div><dt>Simulation runs</dt><dd>7 <small>SITL, CSV</small></dd></div>
+    <div><dt>Hardware cost</dt><dd>97,800 <small>BDT</small></dd></div>
+  </dl>
+</section>
+
+<!-- ============ SYSTEM ============ -->
+<section id="system" aria-labelledby="h-system">
+  <h2 id="h-system">How the system fits together</h2>
+  <p>
+    There are two computers on board, and the split between them is the main design decision.
+    The Pixhawk runs PX4 unmodified: state estimation, position and attitude control, and every
+    failsafe. The Raspberry&nbsp;Pi runs the camera, the marker detector and the landing logic,
+    and all it ever sends PX4 is a position setpoint, ten times a second.
+  </p>
+  <p>
+    I did it this way because the code that keeps the aircraft in the air is the code I least want
+    to write myself. If the Pi crashes or the link drops, PX4 notices within one second
+    (<code>COM_OF_LOSS_T</code>), leaves OFFBOARD and gives the pilot position mode. That safety net
+    was used at the end of every OFFBOARD flight in the logs.
+  </p>
+
+  <figure class="card">
+    <a class="fig-link" href="assets/diagrams/system-architecture.svg" title="Open the full-size diagram"><img src="assets/diagrams/system-architecture.svg" width="1360" height="700" loading="lazy" alt="System architecture: camera to Raspberry Pi 5 running ROS 2 nodes, uXRCE-DDS over UART to the Pixhawk 6C running PX4, then ESCs and motors. GNSS, RC receiver and telemetry radio connect to the Pixhawk. An ESP32 drives the payload servo."></a>
+    <figcaption><strong>System architecture.</strong> The Pi and PX4 talk through uXRCE-DDS, so PX4's internal topics appear directly as ROS&nbsp;2 topics. Nothing in my code speaks MAVLink.</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Link</th><th>Physical</th><th>What travels on it</th></tr></thead>
+      <tbody>
+        <tr><td>Camera → Pi</td><td>USB</td><td><code>/camera/image_raw</code>, <code>/camera/camera_info</code></td></tr>
+        <tr><td>Pi ↔ Pixhawk</td><td>UART on TELEM2</td><td>uXRCE-DDS: position, attitude, status out; setpoints and commands in</td></tr>
+        <tr><td>Pi → ESP32</td><td>USB serial</td><td>Release command; reply <code>OK RETURNED</code></td></tr>
+        <tr><td>Pixhawk ↔ QGroundControl</td><td>SiK telemetry radio</td><td>MAVLink telemetry, mode changes</td></tr>
+        <tr><td>RC → Pixhawk</td><td>PPM receiver</td><td>Safety pilot override</td></tr>
+        <tr><td>Laptop → Pi</td><td>Wi-Fi, SSH + tmux</td><td>Start and stop nodes, watch the debug image</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
-<!-- ================= PROBLEM ================= -->
-<section id="problem" class="section">
-  <div class="wrap">
-    <p class="kicker">01 · The problem</p>
-    <h2>When the roads go under water</h2>
-    <div class="split">
-      <div class="prose">
-        <p>
-          Bangladesh sits on the world's largest river delta. Every monsoon, roads flood and
-          bridges wash out, and whole villages, river islands and hill communities get cut off for days.
-          The 2024 floods alone affected an estimated <strong>5.8 million people</strong>, and some
-          communities couldn't be reached by the normal relief effort at all.
-        </p>
-        <p>
-          The supplies that matter most in those first hours are often small: antivenom, IV fluids,
-          blood, basic medicine. Getting them there by boat or truck is slow when the routes are
-          gone. Helicopters are rare and expensive.
-        </p>
-        <p>
-          A drone can simply fly over the water. The hard part is the last few metres.
-          GPS will get a drone to the right village, but it can easily be a few metres off. That's
-          fine for finding a place. It's not good enough for putting a package down in a small
-          clearing next to a house. Commercial drone delivery networks solve this with fixed landing
-          stations and expensive equipment, which most local clinics and relief groups can't afford.
-        </p>
-      </div>
-      <div class="cards cards--stack">
-        <article class="card">
-          <h3>Roads fail first</h3>
-          <p>Floods, cyclones and landslides cut the very routes that relief depends on.</p>
-        </article>
-        <article class="card">
-          <h3>Time matters</h3>
-          <p>Medical supplies that arrive a day late can be too late. Speed and reliability both count.</p>
-        </article>
-        <article class="card">
-          <h3>GPS is close, not exact</h3>
-          <p>Being off by a few metres decides whether a package lands in a clearing or in a pond.</p>
-        </article>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- ============ HARDWARE ============ -->
+<section id="hardware" aria-labelledby="h-hardware">
+  <h2 id="h-hardware">Hardware</h2>
 
-<!-- ================= SOLUTION ================= -->
-<section id="solution" class="section section--alt">
-  <div class="wrap">
-    <p class="kicker">02 · The solution</p>
-    <h2>The idea: a marker anyone can lay on the ground</h2>
-    <p class="intro">
-      Instead of building landing pads, the person who needs help puts down a printed square
-      pattern (an <em>ArUco marker</em>, a bit like a big, simple QR code). The drone gets close
-      using GPS, then uses its camera to find that exact square and line up over it.
-    </p>
-
-    <ol class="flow" aria-label="Delivery chain">
-      <li><span class="flow__n">1</span>Someone sends an SOS from a phone app with their GPS location</li>
-      <li><span class="flow__n">2</span>The base station sends the drone to those coordinates</li>
-      <li><span class="flow__n">3</span>The drone flies there on its own</li>
-      <li><span class="flow__n">4</span>Its camera finds the marker and it lines itself up</li>
-      <li><span class="flow__n">5</span>It releases the package and heads home</li>
-    </ol>
-
-    <div class="split split--media">
-      <div>
-        <h3 class="h3">What the drone is designed to do</h3>
-        <ul class="ticks">
-          <li><strong>Fly to GPS waypoints.</strong> The route is planned on a laptop and the autopilot flies it without a pilot on the sticks.</li>
-          <li><strong>Find the landing marker.</strong> A camera looks straight down, and software on the onboard computer scans every frame for the marker.</li>
-          <li><strong>Correct its position.</strong> It works out how far off-centre it is and nudges itself over the marker before descending.</li>
-          <li><strong>Deliver the supplies.</strong> A small servo-driven latch releases the package.</li>
-          <li><strong>Return home.</strong> The autopilot's built-in return-to-launch flies it back to where it took off.</li>
-        </ul>
-        <p class="note">A human safety pilot can take over with a normal radio controller at any moment. I relied on that during testing.</p>
-      </div>
-      <figure class="phone">
-        <img src="assets/img/sos-app.webp" alt="Screenshot of the Emergency SOS phone app with a message box and a Send SOS SMS button" width="330" height="600" loading="lazy">
-        <figcaption>The request side: a simple SOS app I made with MIT App Inventor. It waits for a GPS fix, then texts the location and a short message to the base.</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<!-- ================= HOW IT WORKS ================= -->
-<section id="how" class="section">
-  <div class="wrap">
-    <p class="kicker">03 · How it works</p>
-    <h2>One mission, six steps</h2>
-    <p class="intro">
-      Two computers share the work. The <strong>flight controller</strong> (a Pixhawk running PX4)
-      keeps the drone stable and handles flying from place to place. A small <strong>onboard
-      computer</strong> (a Raspberry Pi) runs my vision and landing software and tells the flight
-      controller where to go during the final approach.
-    </p>
-
-    <ol class="steps">
-      <li class="step reveal">
-        <div class="step__icon"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></div>
-        <div>
-          <p class="step__n">Step 1 <span class="tag">Ground station</span></p>
-          <h3>Plan the mission</h3>
-          <p>I mark waypoints on a map in QGroundControl, the ground station software, and upload them to the drone. The drone is told where to go and how high to fly.</p>
-        </div>
-      </li>
-      <li class="step reveal">
-        <div class="step__icon"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
-        <div>
-          <p class="step__n">Step 2 <span class="tag">Flight controller</span></p>
-          <h3>Fly to the target</h3>
-          <p>The autopilot combines GPS, compass, barometer and motion sensors to know where it is, and flies the route. It makes constant small corrections against wind so the drone stays level and on course.</p>
-        </div>
-      </li>
-      <li class="step reveal">
-        <div class="step__icon"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg></div>
-        <div>
-          <p class="step__n">Step 3 <span class="tag">Onboard computer</span></p>
-          <h3>Find the marker</h3>
-          <p>The downward camera streams images to the Raspberry Pi. My software looks for the marker's black-and-white pattern in each frame. It only trusts a sighting after seeing the marker in three frames in a row, which filters out false alarms.</p>
-        </div>
-      </li>
-      <li class="step reveal">
-        <div class="step__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div>
-        <div>
-          <p class="step__n">Step 4 <span class="tag">Onboard computer</span></p>
-          <h3>Line up and descend</h3>
-          <p>From where the marker appears in the image, the software works out how far the drone is from being directly above it. It nudges the drone closer and only lets it descend once it's within 15 cm. <a href="#landing">More on this below.</a></p>
-        </div>
-      </li>
-      <li class="step reveal">
-        <div class="step__icon"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div>
-        <div>
-          <p class="step__n">Step 5 <span class="tag">Onboard computer → ESP32</span></p>
-          <h3>Deliver the supplies</h3>
-          <p>The Pi signals a small ESP32 microcontroller, which turns a servo to open the latch. In the version I flew, the drone holds about 2 m above the marker and triggers the release once. A second version of the controller descends the whole way and lands.</p>
-        </div>
-      </li>
-      <li class="step reveal">
-        <div class="step__icon"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div>
-        <div>
-          <p class="step__n">Step 6 <span class="tag">Flight controller</span></p>
-          <h3>Return home</h3>
-          <p>The autopilot's Return-to-Launch mode flies the drone back to its take-off point and lands it. The same mode is the safety net if the battery runs low or the radio link is lost.</p>
-        </div>
-      </li>
-    </ol>
-
-    <figure class="figure figure--light reveal">
-      <img src="assets/img/system-workflow.webp" alt="Flowchart of the mission: arm and take off, climb and hold, fly to target, search for marker, lock on and descend while centred, check for a safe landing, release payload, return home" width="1181" height="622" loading="lazy">
-      <figcaption>The mission logic as a flowchart. If the marker isn't found, the drone keeps searching. If the descent isn't steady, it goes back to centring instead of committing.</figcaption>
+  <div class="pair">
+    <figure>
+      <img src="assets/img/photos/field-side.webp" width="1200" height="1600" loading="lazy" style="object-position: 50% 60%" alt="The hexacopter standing on grass, seen from the side, with its GNSS mast and landing gear">
+      <figcaption>On the test field.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/photos/top-view.webp" width="1200" height="900" loading="lazy" alt="Top view of the hexacopter frame showing the Raspberry Pi 5, GNSS mast and wiring">
+      <figcaption>Top plate: Raspberry Pi&nbsp;5 with heatsink and fan, GNSS on its mast.</figcaption>
     </figure>
   </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Subsystem</th><th>Part</th></tr></thead>
+      <tbody>
+        <tr><td>Frame</td><td>Carbon-fibre hexacopter, PX4 airframe 6001 (hexarotor x)</td></tr>
+        <tr><td>Flight controller</td><td>Pixhawk 6C, PX4 v1.17.0, EKF2</td></tr>
+        <tr><td>Companion computer</td><td>Raspberry Pi 5, Ubuntu 24.04, ROS 2 Jazzy</td></tr>
+        <tr><td>Propulsion</td><td>6 × BCUBE 3508 380&nbsp;KV motors, 6 × 40&nbsp;A ESCs, 12-inch propellers</td></tr>
+        <tr><td>Battery</td><td>6S LiPo, 10&nbsp;000&nbsp;mAh, 22.2&nbsp;V nominal (222&nbsp;Wh)</td></tr>
+        <tr><td>Power</td><td>Distribution board, PM02 power module for the Pixhawk, separate 5&nbsp;V converter</td></tr>
+        <tr><td>Navigation</td><td>M9N GNSS with compass on a mast; no rangefinder</td></tr>
+        <tr><td>Payload release</td><td>ESP32 driving an MG996R servo</td></tr>
+        <tr><td>Marker</td><td>ArUco <code>DICT_4X4_50</code>, 0.5&nbsp;m × 0.5&nbsp;m</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Which camera flew</h3>
+  <p>
+    The report lists a Raspberry Pi Camera Module&nbsp;3. The calibration recorded in both flight bags
+    doesn't match it: 640&nbsp;×&nbsp;480 pixels with a focal length of about 930&nbsp;px. That gives a
+    field of view of only 38°&nbsp;×&nbsp;29°, while a Camera Module&nbsp;3 would see about 66° across. The
+    article's architecture figure names a Logitech C270 USB webcam, and the numbers fit that.
+    So I treat the C270 as the camera that flew. This matters, because the narrow view turned out
+    to be the main limit on landing.
+  </p>
+
+  <h3>Power</h3>
+  <figure class="card">
+    <a class="fig-link" href="assets/diagrams/power-and-signal-wiring.svg" title="Open the full-size diagram"><img src="assets/diagrams/power-and-signal-wiring.svg" width="1140" height="660" loading="lazy" alt="Power and signal wiring: 6S battery to distribution board to six ESCs; PM02 to Pixhawk; 5 V converter to Pi and onboard electronics; signal links between Pixhawk, Pi, ESP32, GNSS, RC receiver and telemetry radio."></a>
+    <figcaption><strong>Power and signal wiring</strong>, drawn from the report's description. There is no wiring photo, and the servo's supply rail isn't documented.</figcaption>
+  </figure>
+  <p>
+    Before the build, the report estimated 366&nbsp;W in hover, assuming 2.5&nbsp;A per motor. Log&nbsp;53
+    gave a real number: 18.5&nbsp;A at 24.0&nbsp;V, or <strong>443&nbsp;W</strong>, at about 3.8&nbsp;kg with no payload.
+    Flight time is simply usable energy over power:
+  </p>
+  <div class="math">\[ t = \frac{E_\text{usable}}{P} = \frac{0.8 \times 22.2\ \text{V} \times 10\ \text{Ah}}{443\ \text{W}} \approx 24\ \text{min} \]</div>
+  <p>
+    That compares with the report's 29&nbsp;min at 366&nbsp;W. Both are estimates; no flight drained the
+    battery. With a payload, transit, wind and a return reserve, a real mission would be shorter.
+  </p>
+  <p class="more">More: <a href="https://github.com/Electro121/Autonomous-UAV-Emergency-Delivery-System/blob/main/docs/hardware.md">hardware page</a>, with the bill of materials.</p>
 </section>
 
-<!-- ================= DEMOS ================= -->
-<section id="demos" class="section section--alt">
-  <div class="wrap">
-    <p class="kicker">04 · Videos</p>
-    <h2>See it fly</h2>
+<!-- ============ SOFTWARE ============ -->
+<section id="software" aria-labelledby="h-software">
+  <h2 id="h-software">Software</h2>
+  <p>
+    The onboard code is one ROS&nbsp;2 package, <code>hexctl</code>, in Python. Two nodes do the real
+    work: the detector turns images into a marker pose, and the landing controller turns that pose
+    into setpoints.
+  </p>
+  <figure class="card">
+    <a class="fig-link" href="assets/diagrams/ros2-graph.svg" title="Open the full-size diagram"><img src="assets/diagrams/ros2-graph.svg" width="1140" height="640" loading="lazy" alt="ROS 2 graph: camera driver publishes image and camera_info to aruco_detector, which publishes /aruco/pose to hold_release. hold_release subscribes to PX4 position, attitude and status and publishes offboard_control_mode, trajectory_setpoint and vehicle_command."></a>
+    <figcaption><strong>Nodes and topics.</strong> PX4 topics use best-effort, volatile QoS with depth 1. A reliable subscriber receives nothing from PX4, which is the most common cause of "my node sees no data".</figcaption>
+  </figure>
 
-    <article class="video video--main">
-      <div class="video__frame">
-        <button class="yt" data-id="2NkyTLXFUvY" data-title="Main project demonstration" aria-label="Play video: Main project demonstration">
-          <img onerror="this.remove()" src="https://i.ytimg.com/vi/2NkyTLXFUvY/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-          <span class="yt__play" aria-hidden="true"><svg viewBox="0 0 68 48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3S12.7.3 7.5 1.7a8.5 8.5 0 0 0-6 6C0 12.9 0 24 0 24s0 11.1 1.5 16.3a8.5 8.5 0 0 0 6 6c5.2 1.4 26.5 1.4 26.5 1.4s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C68 35.1 68 24 68 24s0-11.1-1.5-16.3z"/><path d="M45 24 27 14v20" fill="#fff"/></svg></span>
-        </button>
-        <noscript><iframe src="https://www.youtube-nocookie.com/embed/2NkyTLXFUvY" title="Main project demonstration" allowfullscreen></iframe></noscript>
-      </div>
-      <div class="video__text">
-        <p class="badge badge--real">Real hardware</p>
-        <h3>Main project demonstration</h3>
-        <p>
-          The actual hexacopter flying outdoors. This is the system on real hardware, where wind,
-          lighting and vibration are all real and nothing is idealised. If you only watch one video,
-          make it this one.
-        </p>
-      </div>
-    </article>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Node</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><code>aruco_detector.py</code></td><td>Detects the marker, estimates its pose, publishes <code>/aruco/pose</code> and a debug image</td></tr>
+        <tr><td><code>aruco_compressed.py</code></td><td>Shrinks the debug image to 160&nbsp;×&nbsp;120 JPEG at 5&nbsp;Hz for viewing over Wi-Fi</td></tr>
+        <tr><td><code>hold_release.py</code></td><td>Centres, steps down, holds 2&nbsp;m above the marker, triggers the release once</td></tr>
+        <tr><td><code>takeoff_hold_fix.py</code></td><td>Arms, climbs 5&nbsp;m relative to home, holds; commands a landing if feedback goes stale or height is 3&nbsp;m off</td></tr>
+        <tr><td><code>aruco_landing.py</code>, <code>takeoff_hold.py</code></td><td>Older versions using unversioned PX4 topics that v1.17 no longer publishes</td></tr>
+        <tr><td><code>battery_monitor.py</code></td><td>Prints battery state; warns below 20&nbsp;%</td></tr>
+      </tbody>
+    </table>
+  </div>
 
-    <article class="video video--side">
-      <div class="video__frame">
-        <button class="yt" data-id="0DffBvsbjrU" data-title="Simulation demonstration" aria-label="Play video: Simulation demonstration">
-          <img onerror="this.remove()" src="https://i.ytimg.com/vi/0DffBvsbjrU/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-          <span class="yt__play" aria-hidden="true"><svg viewBox="0 0 68 48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3S12.7.3 7.5 1.7a8.5 8.5 0 0 0-6 6C0 12.9 0 24 0 24s0 11.1 1.5 16.3a8.5 8.5 0 0 0 6 6c5.2 1.4 26.5 1.4 26.5 1.4s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C68 35.1 68 24 68 24s0-11.1-1.5-16.3z"/><path d="M45 24 27 14v20" fill="#fff"/></svg></span>
-        </button>
-        <noscript><iframe src="https://www.youtube-nocookie.com/embed/0DffBvsbjrU" title="Simulation demonstration" allowfullscreen></iframe></noscript>
-      </div>
-      <div class="video__text">
-        <p class="badge badge--sim">Simulation</p>
-        <h3>Simulation demonstration</h3>
-        <p>
-          Before risking real hardware, I tested the whole software chain in Gazebo, a physics
-          simulator, connected to the same PX4 autopilot software that runs on the real flight
-          controller. It shows the simulated drone working through the same steps described on
-          this page, in a world where I could control the wind and the camera quality.
-        </p>
-      </div>
-    </article>
+  <h3>Getting into OFFBOARD</h3>
+  <p>
+    PX4 refuses OFFBOARD unless setpoints are already streaming. The node waits until PX4 reports a
+    valid position and an attitude message has arrived. It then latches that position as home,
+    streams setpoints at 10&nbsp;Hz, arms at tick&nbsp;10 and requests OFFBOARD at tick&nbsp;20
+    (<code>VEHICLE_CMD_DO_SET_MODE</code>, param1&nbsp;=&nbsp;1, param2&nbsp;=&nbsp;6). The
+    <code>OffboardControlMode</code> heartbeat must never stop, even while holding, or PX4 fails
+    safe after one second.
+  </p>
+  <div class="note note--key">
+    <p><strong>Which version flew.</strong> The node versions used in the marker flights were edited on the Pi and later lost. The flown node's console output prints the same lines with the same gain as <code>hold_release.py</code>, so it was very close, but flight B went below the 2&nbsp;m hold that this file enforces. Where the logs and the code disagree, I say so.</p>
   </div>
 </section>
 
-<!-- ================= PRECISION LANDING ================= -->
-<section id="landing" class="section">
-  <div class="wrap">
-    <p class="kicker">05 · Precision landing</p>
-    <h2>How the drone lines itself up</h2>
-    <p class="intro">
-      This is the heart of the project. GPS gets the drone into the neighbourhood.
-      The camera and a simple control loop do the last few metres.
-    </p>
+<!-- ============ MATHS ============ -->
+<section id="maths" aria-labelledby="h-maths">
+  <h2 id="h-maths">Landing maths</h2>
+  <p>
+    This section follows one camera frame all the way to a position setpoint. Every equation here
+    matches a line in <code>aruco_detector.py</code> or <code>hold_release.py</code>, or in the offline analysis.
+  </p>
 
-    <div class="lander" data-step="1">
-      <div class="lander__visual">
-        <svg class="lander__side" viewBox="0 0 600 360" role="img" aria-labelledby="lander-title">
-          <title id="lander-title">Side view: the drone above the ground, its camera's view cone, and the marker on the ground</title>
-          <defs>
-            <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#4cc9f0" stop-opacity=".35"/>
-              <stop offset="1" stop-color="#4cc9f0" stop-opacity=".04"/>
-            </linearGradient>
-          </defs>
-          <!-- drone group (moved with CSS) -->
-          <g class="drone">
-            <polygon points="0,0 -220,200 220,200" class="cone" transform="translate(0,20)"/>
-            <line x1="-60" y1="0" x2="60" y2="0" class="arm"/>
-            <rect x="-22" y="-10" width="44" height="18" rx="5" class="body"/>
-            <rect x="-6" y="8" width="12" height="12" rx="2" class="cam"/>
-            <ellipse cx="-60" cy="-6" rx="28" ry="4" class="rotor"/>
-            <ellipse cx="60" cy="-6" rx="28" ry="4" class="rotor"/>
-          </g>
-          <rect x="0" y="321" width="600" height="40" class="groundmask"/>
-          <line x1="20" y1="320" x2="580" y2="320" class="ground"/>
-          <g class="ground-ticks"><path d="M40 320l-10 12M90 320l-10 12M140 320l-10 12M190 320l-10 12M240 320l-10 12M290 320l-10 12M340 320l-10 12M390 320l-10 12M440 320l-10 12M490 320l-10 12M540 320l-10 12"/></g>
-          <!-- marker -->
-          <g class="marker-g">
-            <rect x="365" y="312" width="70" height="8" rx="1" class="marker"/>
-            <text x="400" y="348" class="lbl" text-anchor="middle">marker</text>
-          </g>
-          <!-- offset arrow -->
-          <g class="offset">
-            <line x1="250" y1="300" x2="392" y2="300" class="arrow"/>
-            <path d="M392 300l-10-6v12z" class="arrowhead"/>
-            <text x="321" y="290" text-anchor="middle" class="lbl lbl--accent">offset to fix</text>
-            <line x1="250" y1="190" x2="250" y2="306" class="plumb"/>
-          </g>
-        </svg>
+  <h3 id="maths-pose">Finding the marker and its pose</h3>
+  <p>
+    The detector looks for <code>DICT_4X4_50</code> markers in the greyscale image with sub-pixel
+    corner refinement. It only publishes a pose once the same marker ID has been seen in three
+    consecutive frames, and it rejects any pose with depth \(z \le 0\) or \(z \gt 100\)&nbsp;m.
+    At 26–30 detections per second, that costs about 0.1&nbsp;s and removes one-frame false detections.
+  </p>
+  <p>The camera is a pinhole with lens distortion. A point \(\mathbf{X}_c\) in the camera frame lands on pixel \((u, v)\):</p>
+  <div class="math">\[ s\begin{bmatrix}u\\ v\\ 1\end{bmatrix} = K\,\mathbf{X}_c, \qquad K = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1\end{bmatrix}, \quad f_x = 930.2,\ f_y = 933.7\ \text{px} \]</div>
+  <p>
+    The marker's four corners are known in its own frame, at \((\pm S/2, \pm S/2, 0)\) with
+    \(S = 0.5\)&nbsp;m. <code>estimatePoseSingleMarkers</code> finds the rotation and translation
+    that best reproject them onto the detected corners:
+  </p>
+  <div class="math">\[ \min_{R,\,\mathbf{t}} \sum_{i=1}^{4} \bigl\| \mathbf{u}_i - \pi\bigl(K, \mathbf{d};\ R\,\mathbf{X}_{m,i} + \mathbf{t}\bigr) \bigr\|^2 \]</div>
+  <p>
+    The controller only uses the translation \(\mathbf{t} = (t_x, t_y, t_z)\), the marker centre in
+    the optical frame: \(x\) right, \(y\) down, \(z\) out of the lens. As a sanity check, the
+    marker's width in pixels is about \(f_x S / t_z\). At 3.56&nbsp;m that gives 130&nbsp;px, which is
+    what the image showed.
+  </p>
 
-        <svg class="lander__cam" viewBox="0 0 160 120" role="img" aria-label="What the camera sees: the marker in the image relative to the image centre">
-          <rect x="1" y="1" width="158" height="118" rx="6" class="camframe"/>
-          <path d="M80 50v20M70 60h20" class="crosshair"/>
-          <g class="cam-marker">
-            <rect x="-11" y="-11" width="22" height="22" class="cm"/>
-            <rect x="-7" y="-7" width="6" height="6" class="cm-in"/><rect x="2" y="-2" width="5" height="5" class="cm-in"/><rect x="-6" y="3" width="4" height="4" class="cm-in"/>
-          </g>
-          <text x="8" y="112" class="lbl lbl--tiny">camera view</text>
-        </svg>
-      </div>
+  <h3 id="maths-frames">From the camera to PX4's frame</h3>
+  <figure class="card">
+    <a class="fig-link" href="assets/diagrams/coordinate-frames.svg" title="Open the full-size diagram"><img src="assets/diagrams/coordinate-frames.svg" width="1200" height="560" loading="lazy" alt="Coordinate frames: camera optical frame with x right, y down, z forward; body FRD frame; local NED frame. The camera looks straight down with image-up pointing to the aircraft's nose."></a>
+    <figcaption><strong>The three frames.</strong> The camera points down, with the top of the image towards the nose.</figcaption>
+  </figure>
+  <p>
+    PX4 works in a local north-east-down frame, and its attitude quaternion \(q = (w, x, y, z)\)
+    rotates body vectors (forward-right-down) into it. The camera mount is a fixed rotation, and
+    the code adds a 10&nbsp;cm offset \(\mathbf{c} = (0, 0, -0.1)\)&nbsp;m:
+  </p>
+  <div class="math">\[ R_{bc} = \begin{bmatrix} 0 & -1 & 0\\ 1 & 0 & 0\\ 0 & 0 & 1\end{bmatrix}, \qquad \boxed{\ \mathbf{p}_{tag} = \mathbf{p} + R(q)\bigl(R_{bc}\,\mathbf{t} + \mathbf{c}\bigr)\ } \]</div>
+  <div class="math">\[ R(q) = \begin{bmatrix} 1-2(y^2+z^2) & 2(xy-wz) & 2(xz+wy)\\ 2(xy+wz) & 1-2(x^2+z^2) & 2(yz-wx)\\ 2(xz-wy) & 2(yz+wx) & 1-2(x^2+y^2) \end{bmatrix} \]</div>
+  <p>
+    I checked the mount from the data rather than trusting it. A marker on the ground doesn't move,
+    so its estimate should stay still while the aircraft moves. I tried all eight 90° rotations and
+    mirror images of the mount. This one gave the least scatter in both flights.
+  </p>
+  <p>
+    The attitude term matters. A multirotor tilts to hold position, and a camera tilted by
+    \(\theta\) looks \(h\tan\theta\) away from the point straight below. In log&nbsp;53 the mean pitch
+    was 4.5°, which at 3.8&nbsp;m is a 0.30&nbsp;m shift. Without \(R(q)\), that shift would look like
+    the marker moving.
+  </p>
 
-      <div class="lander__panel">
-        <div class="lander__tabs" role="tablist" aria-label="Landing stages">
-          <button role="tab" aria-selected="true" data-go="1">1 · See</button>
-          <button role="tab" aria-selected="false" data-go="2">2 · Measure</button>
-          <button role="tab" aria-selected="false" data-go="3">3 · Correct</button>
-          <button role="tab" aria-selected="false" data-go="4">4 · Descend</button>
-        </div>
-        <div class="lander__copy">
-          <div data-panel="1">
-            <h3>Spot the marker</h3>
-            <p>The camera points straight down. Each ArUco marker has a unique pattern and a known size (mine is 50&nbsp;cm square). The software scans every frame for that pattern.</p>
-          </div>
-          <div data-panel="2" hidden>
-            <h3>Work out where it is</h3>
-            <p>Because the software knows the marker's real size and the camera's optics, it can tell from how big and how skewed the square looks how far away the marker is and in which direction. The camera tilts whenever the drone tilts, so I combine this with the drone's own tilt and position from the flight controller. That turns "where it looks in the picture" into "where it is on the ground".</p>
-          </div>
-          <div data-panel="3" hidden>
-            <h3>Nudge closer, ten times a second</h3>
-            <p>Every 0.1&nbsp;seconds the controller sets a new target position that covers 70% of the remaining gap, but never more than 0.8&nbsp;m in one go. Small, repeated corrections are gentler and more forgiving than one big jump.</p>
-          </div>
-          <div data-panel="4" hidden>
-            <h3>Descend only when centred</h3>
-            <p>The drone steps down 0.5&nbsp;m at a time, but only while it's within 15&nbsp;cm of the marker. If it drifts off, it stops descending and re-centres first. If the marker drops out of view, it heads for the last known spot for up to 2&nbsp;seconds, then simply hovers. It never descends blind.</p>
-          </div>
-        </div>
-        <button class="btn btn--small btn--ghost lander__play" type="button">▶ Play all steps</button>
-      </div>
-    </div>
+  <h3 id="maths-control">The control law</h3>
+  <p>
+    With \(\mathbf{e}\) the horizontal error to the marker and \(d = \|\mathbf{e}\|\), each 0.1&nbsp;s
+    tick the controller moves the setpoint a clamped step from the <em>current</em> position:
+  </p>
+  <div class="math">\[ \Delta_i = \operatorname{clamp}\bigl(0.7\,e_i,\ \pm 0.8\ \text{m}\bigr), \qquad \mathbf{p}^{sp}_{xy} = \mathbf{p}_{xy} + \boldsymbol{\Delta} \]</div>
+  <div class="math">\[ z^{sp} = \begin{cases} \min\bigl(z + 0.5,\ z_{tag} - 2\bigr) & d \lt 0.15\ \text{m} \\[2pt] z_{home} - 5 & \text{otherwise} \end{cases} \]</div>
+  <p>and it stops, holds and starts the release once \(z_{tag} - z \le 2\)&nbsp;m.</p>
+  <p>
+    NED \(z\) points down, so "+0.5" means 0.5&nbsp;m lower. The aircraft centres first and only steps
+    down while centred, never below 2&nbsp;m above the marker. A wrong detection can move the setpoint by
+    0.8&nbsp;m per axis at most.
+  </p>
+  <p>
+    If PX4 reached each setpoint within one tick, the error would shrink as \(e_{k+1} = (1 - 0.7)\,e_k\),
+    so 1&nbsp;m becomes 0.09&nbsp;m in two ticks. That is an idealisation; it's my own analysis, not
+    something the code computes. In reality PX4 takes much longer than 0.1&nbsp;s to move, and the
+    setpoint behaves like a carrot held 0.7\(d\) ahead.
+  </p>
 
-    <div class="cards cards--3">
-      <article class="card">
-        <h3>Handing over control</h3>
-        <p>PX4 has an "offboard" mode that lets a companion computer send position targets. My landing software arms the drone, switches to that mode and streams targets. PX4 still does all the motor-level work, and a radio pilot can take back control instantly.</p>
-      </article>
-      <article class="card">
-        <h3>Safety checks in the code</h3>
-        <p>The controller won't arm or remember "home" until the flight controller confirms its position and tilt are valid. It refuses to send impossible targets and warns if the drone has left offboard mode.</p>
-      </article>
-      <article class="card">
-        <h3>What the camera can see</h3>
-        <p>The camera I flew captures 640×480 images over a fairly narrow view, about 38° across. From 10&nbsp;m up that's roughly a 7&nbsp;m × 5&nbsp;m patch of ground, so the drone has to be fairly close before it can find the marker.</p>
-      </article>
-    </div>
+  <figure class="card">
+    <a class="fig-link" href="assets/diagrams/landing-logic.svg" title="Open the full-size diagram"><img src="assets/diagrams/landing-logic.svg" width="1120" height="1050" loading="lazy" alt="Flowchart of the landing controller: wait for valid feedback; if marker seen in the last 0.5 s, compute tag position and step; descend if within 0.15 m; if lost for less than 2 s, use last known position; if stale, hold current position; if never seen, hold home; hold and release at 2 m above the marker."></a>
+    <figcaption><strong>Decision logic of <code>hold_release.py</code>.</strong> Note the 0.5–2&nbsp;s branch: it keeps descending towards the last known position without checking centring.</figcaption>
+  </figure>
 
-    <figure class="figure figure--light reveal">
-      <img src="assets/img/landing-logic.webp" alt="Detailed decision diagram of the landing controller: marker detected, compute marker position, clamp step, check centring threshold, step down or hold" width="1600" height="1223" loading="lazy">
-      <figcaption>The full decision logic of the landing controller, for the curious.</figcaption>
+  <h4>Why it hardly descended</h4>
+  <p>
+    The altitude target jumps between "0.5&nbsp;m lower" and the hold height on a single threshold.
+    The console from flight A shows what that does when the aircraft wanders around 0.15&nbsp;m:
+  </p>
+<pre><code>TRACKING | Drone (-2.57,-0.85,-7.31) ... dist=0.11m ... target_z=-6.81
+TRACKING | Drone (-2.58,-0.85,-7.31) ... dist=0.11m ... target_z=-6.81
+TRACKING | Drone (-2.59,-0.84,-7.30) ... dist=0.25m ... target_z=-7.35
+TRACKING | Drone (-2.60,-0.84,-7.28) ... dist=0.35m ... target_z=-7.35</code></pre>
+  <p>
+    The target goes down, then straight back up. Over the last 27&nbsp;s of flight A the mean descent
+    rate was 0.05&nbsp;m/s. Hysteresis, or holding altitude instead of climbing back, would fix it.
+  </p>
+
+  <h3 id="maths-fov">Why the marker kept leaving the image</h3>
+  <p>The field of view comes straight from the calibration:</p>
+  <div class="math">\[ \begin{aligned} \text{HFOV} &= 2\arctan\frac{640}{2 \times 930.2} = 38.0^\circ \\ \text{VFOV} &= 2\arctan\frac{480}{2 \times 933.7} = 28.8^\circ \end{aligned} \]</div>
+  <p>
+    At height \(h\) the camera sees a patch of \(0.69h \times 0.51h\). At the 2&nbsp;m hold that is only
+    1.4&nbsp;m × 1.0&nbsp;m for a 0.5&nbsp;m marker. For the whole marker to stay in view at lateral offset
+    \(d_c\) and image rotation \(\psi\), the aircraft must be at least
+  </p>
+  <div class="math">\[ h_{min} = \frac{d_c + \tfrac{S}{2}\bigl(|\cos\psi| + |\sin\psi|\bigr)}{\tan(\text{VFOV}/2)} \]</div>
+
+  <figure class="card">
+    <a class="fig-link" href="assets/diagrams/camera-geometry.svg" title="Open the full-size diagram"><img src="assets/diagrams/camera-geometry.svg" width="1160" height="540" loading="lazy" alt="Camera geometry: the camera footprint on the ground at a given height, and the minimum height needed to keep a 0.5 m marker fully in view for a given offset."></a>
+    <figcaption><strong>Footprint and minimum height.</strong> The vertical half-angle is used on both axes, which is slightly conservative.</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Offset \(d_c\)</th><th class="num">\(h_{min}\), \(\psi = 0^\circ\)</th><th class="num">\(h_{min}\), \(\psi = 45^\circ\)</th></tr></thead>
+      <tbody>
+        <tr><td>0.00 m</td><td class="num">0.97 m</td><td class="num">1.38 m</td></tr>
+        <tr><td>0.15 m</td><td class="num">1.56 m</td><td class="num">1.96 m</td></tr>
+        <tr><td>0.30 m</td><td class="num">2.14 m</td><td class="num">2.54 m</td></tr>
+        <tr><td>0.50 m</td><td class="num">2.92 m</td><td class="num">3.32 m</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The logs agree. In flight A at 317&nbsp;s, the range was 3.56&nbsp;m, \(d_c = 0.61\)&nbsp;m and
+    \(\psi = 15.5^\circ\), giving \(h_{min} = 3.57\)&nbsp;m. One corner was 9&nbsp;px from the edge, and
+    tracking dropped. Of the eight losses below 4.5&nbsp;m, seven had a corner within 10&nbsp;px of the
+    edge. The detector didn't fail; the marker simply left the picture.
+  </p>
+  <p class="more">More: <a href="https://github.com/Electro121/Autonomous-UAV-Emergency-Delivery-System/blob/main/docs/landing-math.md">landing maths page</a>, with the timing analysis and the arming sequence.</p>
+</section>
+
+<!-- ============ MISSION ============ -->
+<section id="mission" aria-labelledby="h-mission">
+  <h2 id="h-mission">Mission, payload release and return</h2>
+  <figure class="card">
+    <a class="fig-link" href="assets/diagrams/mission-profile.svg" title="Open the full-size diagram"><img src="assets/diagrams/mission-profile.svg" width="1180" height="470" loading="lazy" alt="Mission profile: take-off, transit by waypoints, marker search, centre and descend, hold and release at 2 m, return to launch, each phase tagged with its evidence."></a>
+    <figcaption><strong>The planned mission</strong>, with the evidence for each phase.</figcaption>
+  </figure>
+  <p>
+    The plan in the report is a full delivery: take off, fly a GPS waypoint mission, find the marker,
+    release, and return to launch. I can show the middle of that. Take-off and hold, marker tracking
+    and descent are all in the logs. The ends are missing. No published log contains a MISSION or RTL
+    flight, and there is no code for the hand-over from a waypoint mission to the landing node. In
+    every marker flight, the pilot flew to the marker in position mode and then switched to OFFBOARD.
+  </p>
+
+  <h3>Payload release</h3>
+  <figure class="card">
+    <a class="fig-link" href="assets/diagrams/payload-release-sequence.svg" title="Open the full-size diagram"><img src="assets/diagrams/payload-release-sequence.svg" width="1140" height="520" loading="lazy" alt="Payload release sequence: hold_release.py reaches 2 m above the marker, starts servo_release.py in a thread, which sends a serial command to the ESP32, which moves the MG996R servo and replies OK RETURNED; the controller keeps the OFFBOARD heartbeat going throughout."></a>
+    <figcaption><strong>Release sequence.</strong> The release script runs in a background thread with a 20&nbsp;s timeout, so the 10&nbsp;Hz heartbeat never stops while it waits for the ESP32.</figcaption>
+  </figure>
+  <p>
+    <code>hold_release.py</code> starts the release exactly once when the aircraft is 2&nbsp;m above the
+    marker. The two other pieces, <code>servo_release.py</code> and the ESP32 firmware, are not in the
+    repository. Nothing checks that the payload actually fell.
+  </p>
+  <div class="pair">
+    <figure>
+      <img src="assets/img/photos/payload-low-over-marker.webp" width="1600" height="900" loading="lazy" alt="The hexacopter low over the marker with the blue payload container under its frame">
+      <figcaption>Low over the marker with the payload.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/photos/landed-payload-beside-marker.webp" width="1600" height="900" loading="lazy" alt="The blue payload container on the ground at the edge of the marker, with the hexacopter just behind it, propellers spinning">
+      <figcaption>Later: the container on the ground at the edge of the marker, propellers still turning.</figcaption>
     </figure>
   </div>
+  <p>
+    The videos from 28 August show the payload under the aircraft and, later, on the ground. They
+    don't show the release itself, and no log records it. So I count the release as
+    <span class="ev ev--code">code + video</span>, not as tested.
+  </p>
+  <figure class="text-width">
+    <video controls preload="none" playsinline poster="assets/video/field-payload-hover-poster.webp" width="960" height="540">
+      <source src="assets/video/field-payload-hover.mp4" type="video/mp4">
+    </video>
+    <figcaption>12&nbsp;s from the 28 August video, shortened and without sound.</figcaption>
+  </figure>
+
+  <h3>Return to launch</h3>
+  <p>
+    Only the simulation node asks for it. Five seconds after deciding it has landed, it stops the heartbeat
+    and sends <code>VEHICLE_CMD_NAV_RETURN_TO_LAUNCH</code>. The field node just holds after the
+    release, and the pilot takes over. Adding the same command after a confirmed release is the
+    obvious next step, but it needs testing first.
+  </p>
 </section>
 
-<!-- ================= TECH ================= -->
-<section id="tech" class="section section--alt">
-  <div class="wrap">
-    <p class="kicker">06 · Technical overview</p>
-    <h2>What's inside, and what each part does</h2>
+<!-- ============ SIMULATION ============ -->
+<section id="simulation" aria-labelledby="h-sim">
+  <h2 id="h-sim">Simulation</h2>
+  <p>
+    Before building, we compared a multirotor and a VTOL in PX4 SITL with Gazebo, using PX4's
+    <code>x500_mono_cam_down</code> quadcopter model and a world with a marker. I recomputed the
+    report's numbers from the seven saved runs.
+  </p>
+  <figure class="text-width">
+    <video controls preload="none" playsinline poster="assets/video/sim-precision-landing-poster.webp" width="1066" height="600">
+      <source src="assets/video/sim-precision-landing.mp4" type="video/mp4">
+    </video>
+    <figcaption>A simulated marker landing, Gazebo with QGroundControl (22&nbsp;s, no sound).</figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Run</th><th class="num">Roll RMS</th><th class="num">Pitch RMS</th><th class="num">Touchdown from origin</th></tr></thead>
+      <tbody>
+        <tr><td>Multirotor landing, clean camera</td><td class="num">0.99°</td><td class="num">1.15°</td><td class="num">0.04 m</td></tr>
+        <tr><td>Multirotor landing, camera noise</td><td class="num">0.84°</td><td class="num">1.08°</td><td class="num">0.06 m</td></tr>
+        <tr><td>VTOL landing, clean camera</td><td class="num">1.26°</td><td class="num">1.37°</td><td class="num">0.10 m</td></tr>
+        <tr><td>VTOL landing, camera noise</td><td class="num">—</td><td class="num">—</td><td class="num">did not land</td></tr>
+        <tr><td>Multirotor take-off, 15&nbsp;m/s wind</td><td class="num">1.99°</td><td class="num">8.15°</td><td class="num"></td></tr>
+        <tr><td>VTOL take-off, 15&nbsp;m/s wind</td><td class="num">3.59°</td><td class="num">3.15°</td><td class="num"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The multirotor landed more precisely and coped with a noisy camera, so we chose it. We built a
+    hexacopter rather than a quad for thrust margin. The landing code sends only position setpoints,
+    so it doesn't care how many rotors there are. Two corrections to the report: the VTOL's clean-landing
+    roll RMS is 1.26°, not 3.79° (that was a different column), and the VTOL failed, rather than
+    excelled, with camera noise.
+  </p>
+  <div class="note note--warn">
+    <p><strong>Simulation was too kind.</strong> The Gazebo camera, perfect height and a quadcopter model hid all three of the problems that showed up in the field. A simulation with the real 38° camera and GNSS-height drift would probably have shown them earlier.</p>
+  </div>
+</section>
 
-    <h3 class="h3">Software</h3>
-    <div class="cards cards--tech">
-      <article class="card tech"><span class="tech__k">Autopilot</span><h4>PX4</h4><p>Open-source flight software on the flight controller. It keeps the drone stable, estimates its position, flies waypoints and handles return-to-launch and failsafes.</p></article>
-      <article class="card tech"><span class="tech__k">Glue</span><h4>ROS 2</h4><p>A framework that lets separate programs on the Raspberry Pi (camera, detector, landing controller) pass messages to each other cleanly.</p></article>
-      <article class="card tech"><span class="tech__k">Links</span><h4>uXRCE-DDS &amp; MAVLink</h4><p>uXRCE-DDS carries data between PX4 and ROS 2 over a serial cable. MAVLink is the standard protocol between the drone and the ground station over the telemetry radio.</p></article>
-      <article class="card tech"><span class="tech__k">Vision</span><h4>OpenCV + ArUco</h4><p>OpenCV is a computer vision library. Its ArUco module finds the marker in each image and estimates its position relative to the camera.</p></article>
-      <article class="card tech"><span class="tech__k">Navigation</span><h4>GPS waypoints · QGroundControl</h4><p>Missions are planned on a map in QGroundControl, which also shows live position, battery and flight mode during a flight.</p></article>
-      <article class="card tech"><span class="tech__k">Testing</span><h4>Gazebo simulation</h4><p>A physics simulator running the same PX4 software. I used it to test the landing logic, add artificial camera noise and wind, and compare drone designs before building anything.</p></article>
-      <article class="card tech"><span class="tech__k">Language</span><h4>Python</h4><p>All of my onboard nodes (detector, landing controller, take-off, battery monitor) and the flight-log analysis are written in Python.</p></article>
-      <article class="card tech"><span class="tech__k">Request</span><h4>MIT App Inventor</h4><p>Used to build the SOS phone app that sends a GPS location by SMS.</p></article>
-    </div>
+<!-- ============ FIELD ============ -->
+<section id="field" aria-labelledby="h-field">
+  <h2 id="h-field">Field tests</h2>
+  <p>
+    The record is 12 PX4 logs from 8 August 2026 and two ROS&nbsp;2 bags of marker flights. The Pi
+    stamped the bags 26 August; the team's records say 28 August. Every number below comes from
+    scripts in the repository that you can re-run.
+  </p>
+  <figure class="card">
+    <img src="assets/img/field-flights.webp" width="1600" height="716" loading="lazy" alt="Overview plot of the logged field flights, showing height and flight modes over time">
+    <figcaption><strong>Overview of the logged flights.</strong></figcaption>
+  </figure>
 
-    <h3 class="h3">Hardware</h3>
-    <div class="split split--media">
-      <div class="cards cards--hw">
-        <article class="hw"><h4>Airframe</h4><p>Carbon-fibre hexacopter with six 380&nbsp;KV brushless motors, 40&nbsp;A speed controllers and 12-inch propellers. Six rotors give extra lifting margin over four.</p></article>
-        <article class="hw"><h4>Flight controller</h4><p>Pixhawk 6C running PX4: the drone's "balance and navigation" brain.</p></article>
-        <article class="hw"><h4>Onboard computer</h4><p>Raspberry Pi 5. It runs ROS 2, the marker detection and the landing controller, all on board with no image processing on the ground.</p></article>
-        <article class="hw"><h4>Camera</h4><p>Downward-facing camera. In the logged field flights this was a USB webcam at 640×480.</p></article>
-        <article class="hw"><h4>Positioning</h4><p>GNSS (GPS) receiver on a mast, plus the barometer, compass and motion sensors in the flight controller.</p></article>
-        <article class="hw"><h4>Power</h4><p>6-cell 10,000&nbsp;mAh lithium-polymer battery, with a separate 5&nbsp;V supply for the electronics.</p></article>
-        <article class="hw"><h4>Payload release</h4><p>ESP32 microcontroller driving an MG996R servo latch.</p></article>
-        <article class="hw"><h4>Radio links</h4><p>RC receiver for the safety pilot and a telemetry radio to QGroundControl.</p></article>
+  <h3>Log 53: a 16 m climb instead of 5 m</h3>
+  <p>
+    The early take-off node asked for \(z = -5\)&nbsp;m, meaning 5&nbsp;m above the EKF origin. But
+    with GNSS as the height reference, the origin had drifted, and the ground was already at
+    \(z = +11.3\)&nbsp;m. The aircraft climbed 16.4&nbsp;m; EKF, GPS and barometer agree. It then held
+    position well (0.11&nbsp;m mean, 0.20&nbsp;m p95). When the Pi's messages stopped, PX4 waited one
+    second, switched to position mode, and the pilot landed it. Both newer nodes now climb relative
+    to a latched home, and <code>takeoff_hold_fix.py</code> lands if it is more than 3&nbsp;m off.
+  </p>
+  <figure class="card">
+    <img src="assets/img/log53-height.webp" width="1600" height="597" loading="lazy" alt="Log 53 height over time from EKF, GPS and barometer, all showing a climb of about 16 m">
+    <figcaption><strong>Log 53 height</strong> from three sources.</figcaption>
+  </figure>
+
+  <h3>Flight A: long tracking, never centred</h3>
+  <dl class="facts">
+    <div><dt>OFFBOARD</dt><dd>328 s</dd></div>
+    <div><dt>Detections in OFFBOARD</dt><dd>1110</dd></div>
+    <div><dt>Within 0.15 m</dt><dd>15.7 %</dd></div>
+    <div><dt>Mean offset</dt><dd>0.32 m</dd></div>
+  </dl>
+  <p>
+    In the final hold, at about 3.7&nbsp;m, the raw camera offset was 0.13–0.37&nbsp;m. That is the range
+    the report quotes. Corrected for the 4–5° tilt, the aircraft was actually about 0.40&nbsp;m from the
+    marker, so it never started down. The flight ended in a failsafe and a manual landing 0.44&nbsp;m
+    from the marker estimate.
+  </p>
+  <figure class="card">
+    <img src="assets/img/flightA-offset.webp" width="1600" height="859" loading="lazy" alt="Flight A horizontal offset from the marker over time, raw and attitude-corrected, with flight modes shaded">
+    <figcaption><strong>Flight A offset</strong>, raw camera frame versus attitude-corrected.</figcaption>
+  </figure>
+
+  <h3>Flight B: down to 1.4 m, then lost</h3>
+  <p>
+    In 21.5&nbsp;s of OFFBOARD the aircraft got down to about 1.4&nbsp;m above the marker, the closest it
+    ever came on its own. At that height a 0.14&nbsp;m offset is already too much (\(h_{min} = 1.60\)&nbsp;m),
+    and a corner left the image. Afterwards it climbed to about 10&nbsp;m, then failed safe, and the pilot
+    landed 0.43&nbsp;m from the marker estimate. Going below 2&nbsp;m and climbing after a loss don't match
+    <code>hold_release.py</code>, which is more evidence that the flown version was different.
+  </p>
+  <figure class="card">
+    <img src="assets/img/flightB-offset.webp" width="1600" height="860" loading="lazy" alt="Flight B offset and height above the marker during the OFFBOARD segment">
+    <figcaption><strong>Flight B</strong>, offset and height during OFFBOARD.</figcaption>
+  </figure>
+
+  <figure class="card">
+    <img src="assets/img/tracking-loss.webp" width="1200" height="751" loading="lazy" alt="Scatter of tracking-loss events: minimum distance of a marker corner to the image edge versus range">
+    <figcaption><strong>Tracking losses.</strong> Below about 4.5&nbsp;m, almost every loss had a marker corner within 10&nbsp;px of the image edge.</figcaption>
+  </figure>
+
+  <h3>The altitude reference</h3>
+  <p>
+    At rest on 8 August, the GNSS altitude at the start of each log ranged from −0.2&nbsp;m to 22.7&nbsp;m.
+    During flight A the EKF ground level drifted by about 5&nbsp;m. Measuring height to the marker with
+    the camera avoids that during landing, but take-off and hold still depend on it.
+  </p>
+  <figure class="card">
+    <img src="assets/img/gnss-baro-at-rest.webp" width="1600" height="573" loading="lazy" alt="GNSS and barometer altitude at rest at the start of each 8 August log">
+    <figcaption><strong>GNSS and barometer altitude at rest</strong>, across the 8 August logs.</figcaption>
+  </figure>
+  <p class="more">More: <a href="https://github.com/Electro121/Autonomous-UAV-Emergency-Delivery-System/blob/main/docs/field-tests.md">field tests page</a>, including log 52 and the sensitivity analysis.</p>
+</section>
+
+<!-- ============ LESSONS ============ -->
+<section id="lessons" aria-labelledby="h-lessons">
+  <h2 id="h-lessons">Lessons and limitations</h2>
+  <ol>
+    <li><strong>The field of view decided almost everything.</strong> A wide-angle camera, or a small marker nested inside a big one, would keep something in view down to the ground.</li>
+    <li><strong>One threshold makes the altitude flip.</strong> Add hysteresis, hold altitude when off-centre, and scale the descent rate with the offset.</li>
+    <li><strong>GNSS height is a poor reference.</strong> Add a rangefinder, use the barometer, and keep every setpoint relative to a latched home.</li>
+    <li><strong>A P-step on the position setpoint is crude.</strong> Velocity setpoints with a PI law, or PX4's own precision-landing mode, would be better starting points.</li>
+    <li><strong>Simulate the real camera.</strong> The Gazebo results were far better than anything in the field.</li>
+    <li><strong>Keep the code that flew.</strong> Commit on the Pi before every flight and record the hash in the bag.</li>
+  </ol>
+  <p>
+    Missing from the repository: the release script and ESP32 firmware, the camera driver
+    configuration and calibration file, launch files, the Gazebo world, the PX4 logs for flights A and B,
+    and CAD for the payload latch.
+  </p>
+</section>
+
+<!-- ============ REPRODUCE ============ -->
+<section id="reproduce" aria-labelledby="h-repro">
+  <h2 id="h-repro">Reproduce it</h2>
+  <p>Re-running the analysis needs only Python; the log readers don't use ROS. It takes about 20&nbsp;s.</p>
+<pre><code>git clone https://github.com/Electro121/Autonomous-UAV-Emergency-Delivery-System.git
+cd Autonomous-UAV-Emergency-Delivery-System
+pip install -r analysis/requirements.txt
+bash analysis/reproduce.sh          <span class="c"># results in analysis/work/</span></code></pre>
+  <p>
+    When I ran it, 9 of the 10 result files came out byte-identical to the committed ones. The tenth
+    differed in the 16th significant digit. To build the onboard package (Ubuntu 24.04, ROS&nbsp;2 Jazzy):
+  </p>
+<pre><code>sudo apt install python3-opencv python3-numpy ros-jazzy-cv-bridge
+mkdir -p ~/hex_ws/src &amp;&amp; cp -r ros2_ws/src/hexctl ~/hex_ws/src/
+cd ~/hex_ws/src &amp;&amp; git clone https://github.com/PX4/px4_msgs.git   <span class="c"># match your PX4 version</span>
+cd ~/hex_ws &amp;&amp; colcon build &amp;&amp; source install/setup.bash
+ros2 run hexctl aruco_detector.py</code></pre>
+  <div class="note note--warn">
+    <p><strong>Safety.</strong> <code>hold_release.py</code> and <code>takeoff_hold_fix.py</code> arm the aircraft and switch to OFFBOARD by themselves. Test with the propellers off, and fly only with a pilot on the RC switch, somewhere you're allowed to fly.</p>
+  </div>
+  <p>
+    The detector needs OpenCV 4.6 or older, because it uses the legacy ArUco API. The detector subscribes to the camera with RELIABLE QoS, so match your camera driver to it. The PX4 parameters, the bag recording
+    command and a pre-flight checklist are on the
+    <a href="https://github.com/Electro121/Autonomous-UAV-Emergency-Delivery-System/blob/main/docs/reproduce.md">reproduce page</a>.
+  </p>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="sources" aria-labelledby="h-sources">
+  <h2 id="h-sources">Sources and media</h2>
+  <p>
+    The photos and clips on this page are frames and cuts from the team's own phone videos and
+    photos. They have been resized and re-encoded, not edited or generated. The diagrams are drawn
+    from the code and the report by a script in the repository. The plots are generated from the
+    logs. Every file and its source are listed in
+    <a href="https://github.com/Electro121/Autonomous-UAV-Emergency-Delivery-System/blob/main/media/README.md">media/README.md</a>.
+  </p>
+
+  <div class="pair">
+    <figure>
+      <div class="embed" data-youtube="2NkyTLXFUvY">
+        <button type="button" aria-label="Play the field flight video from YouTube"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Field flight video</span></button>
       </div>
-      <figure class="figure figure--photo">
-        <img src="assets/img/vehicle-top.webp" alt="Top view of the hexacopter on grass with the Raspberry Pi 5 and GNSS antenna labelled" width="1100" height="1102" loading="lazy">
-        <figcaption>Top view of the built hexacopter. The Raspberry Pi sits in the centre, under the GNSS antenna mast.</figcaption>
-      </figure>
-    </div>
-
-    <figure class="figure figure--light reveal">
-      <img src="assets/img/architecture-flown.webp" alt="System diagram: camera to Raspberry Pi running ROS 2 nodes, connected over uXRCE-DDS to the Pixhawk 6C running PX4, which drives the motors; ESP32 servo for payload; RC transmitter and QGroundControl links" width="1600" height="887" loading="lazy">
-      <figcaption>How the pieces connect in the configuration I flew: the camera feeds the Pi, the Pi sends position targets to the Pixhawk, and the Pixhawk drives the motors.</figcaption>
+      <figcaption>Opens YouTube when played. Nothing loads before you click.</figcaption>
+    </figure>
+    <figure>
+      <div class="embed" data-youtube="0DffBvsbjrU">
+        <button type="button" aria-label="Play the simulation video from YouTube"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Simulation video</span></button>
+      </div>
+      <figcaption>The full simulation recording.</figcaption>
     </figure>
   </div>
-</section>
 
-<!-- ================= RESULTS ================= -->
-<section id="results" class="section">
-  <div class="wrap">
-    <p class="kicker">07 · Results</p>
-    <h2>What worked, what didn't, and what I measured</h2>
-    <p class="intro">
-      I tested in two places: first in simulation, then in the field. The numbers below come from
-      the simulation runs, the drone's own flight logs and my project report. I've kept the two
-      clearly apart, because a drone that behaves perfectly in a simulator doesn't always do so outside.
-    </p>
-
-    <!-- SIM -->
-    <div class="results-block">
-      <p class="badge badge--sim">In simulation</p>
-      <h3 class="h3">Choosing the design: multirotor vs. fixed-wing VTOL</h3>
-      <p class="prose-narrow">
-        I first designed two options. One was a regular multirotor. The other was a hybrid "VTOL"
-        that takes off like a drone but cruises like a small plane, giving it longer range. I flew
-        both through the same four simulated tests: a clean landing, a landing with a noisy camera
-        image (grain, dead pixels, motion blur, compression artefacts), hovering in still air,
-        and flying in a 15&nbsp;m/s wind.
-      </p>
-
-      <div class="stats">
-        <div class="stat"><strong>4</strong><span>simulated test scenarios per design</span></div>
-        <div class="stat"><strong>✓</strong><span>multirotor landed on the marker with both a clean and a noisy camera</span></div>
-        <div class="stat stat--warn"><strong>✗</strong><span>VTOL failed to land once camera noise was added</span></div>
-        <div class="stat"><strong>0.14°</strong><span>multirotor roll wobble in hover (RMS), vs 0.98° for the VTOL</span></div>
-      </div>
-
-      <div class="chart" data-metric="roll">
-        <div class="chart__head">
-          <h4>Attitude wobble during each test (RMS, degrees; lower is steadier)</h4>
-          <div class="chart__toggle" role="group" aria-label="Choose metric">
-            <button data-metric="roll" aria-pressed="true">Roll</button>
-            <button data-metric="pitch" aria-pressed="false">Pitch</button>
-          </div>
-        </div>
-        <div class="chart__legend"><span class="sw sw--m"></span>Multirotor <span class="sw sw--v"></span>VTOL</div>
-        <div class="chart__body" id="chart-body" aria-live="polite"></div>
-        <p class="chart__note">Source: simulation runs. The multirotor rolled less than the VTOL in every test and pitched less while landing. In hover and strong wind the VTOL pitched less, while the multirotor had to lean into the wind to hold its position.</p>
-      </div>
-
-      <p class="prose-narrow">
-        Precision delivery needs a drone that hovers steadily and copes with an imperfect camera image.
-        So I picked the multirotor, and built it with six rotors instead of four for more thrust headroom
-        and better tolerance to disturbances. The simulations used PX4's standard four-rotor model.
-        The landing software doesn't care how many rotors there are, because it only sends position targets.
-      </p>
-      <figure class="figure figure--light">
-        <img src="assets/img/sim-landings.webp" alt="Two plots: horizontal path ending at the marker for the multirotor clean, multirotor with noise and VTOL clean runs; and height over time stepping down to zero" width="1600" height="621" loading="lazy">
-        <figcaption>Simulated landings: horizontal path (left) and height over time (right). Every run shown ends on the marker. The VTOL run with camera noise is missing because it never landed.</figcaption>
-      </figure>
-    </div>
-
-    <!-- FIELD -->
-    <div class="results-block">
-      <p class="badge badge--real">In the field</p>
-      <h3 class="h3">Real flights with the hexacopter</h3>
-      <p class="prose-narrow">
-        I flew the built hexacopter over a 50&nbsp;cm marker on a grass field and recorded everything:
-        the autopilot's logs and, for the two marker flights, every marker detection and position
-        message. Then I went back through the logs in detail to see exactly what happened.
-      </p>
-
-      <div class="stats">
-        <div class="stat"><strong>~30<small>/s</small></strong><span>marker detections processed on board (the requirement was at least 10)</span></div>
-        <div class="stat"><strong>~5½<small> min</small></strong><span>of autonomous marker-following in the longer flight</span></div>
-        <div class="stat"><strong>0.25–0.29<small> m</small></strong><span>typical (median) distance from the marker while under automatic control</span></div>
-        <div class="stat"><strong>0.13–0.37<small> m</small></strong><span>camera-measured offset from the marker centre during the final descent</span></div>
-      </div>
-
-      <div class="figs-2">
-        <figure class="figure figure--light">
-          <img src="assets/img/marker-centering.webp" alt="Plot of horizontal offset from marker centre between about 0.13 and 0.37 m, and height above marker falling from about 4.2 to 3.7 m, over 17 seconds" width="1000" height="562" loading="lazy">
-          <figcaption>Final descent in flight A: distance from the marker centre as seen by the camera (blue) and height above the marker (orange).</figcaption>
-        </figure>
-        <figure class="figure figure--light">
-          <img src="assets/img/field-flights.webp" alt="Timeline bars of each field flight showing time spent in offboard, position, stabilised and altitude modes, with the two marker flights ending in offboard loss and manual landing" width="1600" height="716" loading="lazy">
-          <figcaption>The logged field flights and their flight modes. Blue is automatic (offboard) control. Both marker flights ended with a switch back to manual.</figcaption>
-        </figure>
-      </div>
-
-      <div class="callout">
-        <h4>Being honest about the field results</h4>
-        <p>
-          The drone found the marker, followed it and corrected its position on its own. But it rarely
-          got inside the tight 15&nbsp;cm window it needed before stepping down: that happened for only
-          about 15% of detections. So the descent was slow. In both marker flights the automatic control
-          eventually dropped out, the drone switched back to manual, and it was landed by hand, about
-          0.4&nbsp;m from the marker. In simulation, the multirotor landed on the marker every time.
-          In the field, the system is a working proof of concept that still needs refinement.
-        </p>
-      </div>
-
-      <h3 class="h3">What the logs taught me</h3>
-      <div class="cards cards--3">
-        <article class="card">
-          <h3>The marker slipped out of view</h3>
-          <p>Most of the times tracking was lost, a corner of the marker was right at the edge of the picture. A narrow camera view leaves little room for the drone to sway. A wider lens is the obvious first fix.</p>
-        </article>
-        <article class="card">
-          <h3>Height came from GPS</h3>
-          <p>With no dedicated height sensor, the drone's idea of "ground level" drifted during flights. A small downward rangefinder would give a far more trustworthy height near the ground.</p>
-        </article>
-        <article class="card">
-          <h3>Timing matters</h3>
-          <p>Camera timestamps ran about one second behind the flight data. When you're correcting position ten times a second, stale images make the controller chase where the marker <em>was</em>.</p>
-        </article>
-      </div>
-
-      <h3 class="h3">Design figures <span class="badge badge--est">Calculated, not measured</span></h3>
-      <div class="stats stats--small">
-        <div class="stat"><strong>3.75<small> kg</small></strong><span>estimated take-off weight from the component list</span></div>
-        <div class="stat"><strong>~29<small> min</small></strong><span>estimated hover time using 80% of the battery, from a power budget</span></div>
-        <div class="stat"><strong>97,800<small> BDT</small></strong><span>hardware cost of the prototype</span></div>
-      </div>
-      <p class="note">The flight-time figure is a power-budget estimate. It wasn't validated with a full-endurance test flight.</p>
-    </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Material</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td>Onboard ROS 2 package</td><td><code>ros2_ws/src/hexctl/</code></td></tr>
+        <tr><td>Simulation nodes and runs</td><td><code>simulation/</code></td></tr>
+        <tr><td>PX4 ULogs, ROS 2 bags, derived results</td><td><code>data/</code></td></tr>
+        <tr><td>Analysis scripts, <code>reproduce.sh</code></td><td><code>analysis/</code></td></tr>
+        <tr><td>Report and article figures</td><td><code>figures/</code></td></tr>
+        <tr><td>Documentation</td><td><code>docs/</code></td></tr>
+        <tr><td>Known problems in code, data and report</td><td><code>docs/KNOWN_ISSUES.md</code></td></tr>
+      </tbody>
+    </table>
   </div>
-</section>
 
-<!-- ================= GALLERY ================= -->
-<section id="gallery" class="section section--alt">
-  <div class="wrap">
-    <p class="kicker">08 · Gallery</p>
-    <h2>Photos, diagrams and screenshots</h2>
-    <p class="intro">Click any image to see it larger.</p>
-    <div class="gallery">
-      <a href="assets/img/vehicle-side.webp" class="g" data-caption="The hexacopter on the test field."><img src="assets/img/vehicle-side.webp" alt="Hexacopter standing on grass" loading="lazy" width="1100" height="672"></a>
-      <a href="assets/img/on-marker.webp" class="g" data-caption="Sitting on the 50 cm ArUco landing marker."><img src="assets/img/on-marker.webp" alt="Hexacopter on the ArUco marker" loading="lazy" width="858" height="479"></a>
-      <a href="assets/img/vehicle-top.webp" class="g" data-caption="Top view, with the Raspberry Pi 5 and GNSS antenna labelled."><img src="assets/img/vehicle-top.webp" alt="Top view of the hexacopter" loading="lazy" width="1100" height="1102"></a>
-      <a href="assets/img/sim-multirotor.webp" class="g g--light" data-caption="Gazebo simulation: the multirotor model above the marker."><img src="assets/img/sim-multirotor.webp" alt="Gazebo simulation screenshot with a multirotor and a marker" loading="lazy" width="1400" height="726"></a>
-      <a href="assets/img/power-architecture.webp" class="g g--light" data-caption="Power and control wiring: battery, power board, six ESCs and motors, Pixhawk, Raspberry Pi and ESP32."><img src="assets/img/power-architecture.webp" alt="Power and control architecture diagram" loading="lazy" width="1115" height="623"></a>
-      <a href="assets/img/ros2-sim-architecture.webp" class="g g--light" data-caption="ROS 2 software layout used in simulation."><img src="assets/img/ros2-sim-architecture.webp" alt="ROS 2 package architecture diagram" loading="lazy" width="1400" height="983"></a>
-      <a href="assets/img/landing-flowchart.webp" class="g g--light" data-caption="Landing control flowchart, from camera image to position target."><img src="assets/img/landing-flowchart.webp" alt="Landing control flowchart" loading="lazy" width="1400" height="933"></a>
-      <a href="assets/img/sim-heatmap.webp" class="g g--light" data-caption="Normalised comparison of the multirotor and VTOL across all simulated tests (green is better)."><img src="assets/img/sim-heatmap.webp" alt="Heatmap comparing multirotor and VTOL" loading="lazy" width="1200" height="580"></a>
-      <a href="assets/img/flightA-offset.webp" class="g g--light" data-caption="Flight A from the logs: raw camera offset vs tilt-corrected offset, and height above the marker."><img src="assets/img/flightA-offset.webp" alt="Flight A offset and height plots" loading="lazy" width="1600" height="860"></a>
-      <a href="assets/img/lateral-offset.webp" class="g g--light" data-caption="The drone's path relative to the marker centre during the final descent, coloured by time."><img src="assets/img/lateral-offset.webp" alt="Lateral offset trajectory plot" loading="lazy" width="559" height="631"></a>
-      <a href="assets/img/tracking-loss.webp" class="g g--light" data-caption="Where tracking was lost: most losses happened with a marker corner within 10 pixels of the image edge."><img src="assets/img/tracking-loss.webp" alt="Tracking loss scatter plot" loading="lazy" width="1200" height="751"></a>
-      <a href="assets/img/threshold-attainment.webp" class="g g--light" data-caption="How often the drone was within the 15 cm descent window under automatic control: about 15–16% of detections."><img src="assets/img/threshold-attainment.webp" alt="Cumulative offset distribution plot" loading="lazy" width="1200" height="749"></a>
-      <a href="assets/img/payload-endurance.webp" class="g g--light" data-caption="Design estimate: flight time falls and power rises as payload increases."><img src="assets/img/payload-endurance.webp" alt="Payload vs flight time and power plots" loading="lazy" width="967" height="529"></a>
-      <a href="assets/img/payload-range.webp" class="g g--light" data-caption="Design estimate: heavier payloads mean shorter delivery distances."><img src="assets/img/payload-range.webp" alt="Payload vs range plot" loading="lazy" width="958" height="361"></a>
-    </div>
-  </div>
-</section>
+  <p>
+    The flight-log analysis is the basis of an article submitted to <em>Drones</em>, "From Simulation
+    to Field: A Log-Based Failure Analysis of a Low-Cost Marker-Guided Landing Hexacopter Developed for
+    Emergency Delivery". Built on PX4, ROS&nbsp;2, Gazebo and OpenCV. ArUco: Garrido-Jurado et al.,
+    <em>Pattern Recognition</em> 47(6), 2014. The analysis scripts were written with help from a
+    generative AI tool and checked against the logs.
+  </p>
 
-<!-- ================= CONCLUSION ================= -->
-<section id="conclusion" class="section section--cta">
-  <div class="wrap narrow">
-    <p class="kicker">09 · Where this could go</p>
-    <h2>Small drones, simple markers, faster help</h2>
-    <p>
-      The idea behind this project is simple. A drone doesn't need an expensive landing station
-      if the people on the ground can lay down a printed marker. Built from off-the-shelf parts and
-      open-source software, a system like this could carry medicine to a flooded village, supplies
-      to a clinic cut off by a landslide, or small essentials across a river where the bridge is down.
-    </p>
-    <p>
-      It isn't ready for real disaster zones yet. The field tests showed exactly where it needs work:
-      a wider camera view, a proper height sensor, better timing and more tuning. Simulation
-      got the concept right. The field showed me what it takes to make it reliable.
-    </p>
-    <div class="hero__cta center">
-      <a class="btn btn--primary" href="#demos">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-        Watch the main demonstration
-      </a>
-      <a class="btn btn--ghost" data-repo href="https://github.com/YOUR-USERNAME/YOUR-REPO" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
-        Code, data and logs on GitHub
-      </a>
-    </div>
-  </div>
+  <footer class="foot">
+    <p>No licence file yet. The data deposit proposes MIT for code and CC BY 4.0 for data and figures. The raw logs contain GNSS coordinates of the university test field.</p>
+  </footer>
 </section>
 
 </main>
-
-<footer class="footer">
-  <div class="wrap footer__inner">
-    <p>Autonomous Emergency Supply Delivery UAV · <span id="year">2026</span></p>
-    <p><a href="#top">Back to top ↑</a></p>
-  </div>
-</footer>
-
-<!-- Lightbox -->
-<div class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Image viewer">
-  <button class="lightbox__close" aria-label="Close">×</button>
-  <button class="lightbox__nav lightbox__prev" aria-label="Previous image">‹</button>
-  <figure><img alt=""><figcaption></figcaption></figure>
-  <button class="lightbox__nav lightbox__next" aria-label="Next image">›</button>
 </div>
-
-<script src="assets/js/main.js" defer></script>
 </body>
 </html>

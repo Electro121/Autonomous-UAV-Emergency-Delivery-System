@@ -1,8 +1,7 @@
 # Known issues and open points
 
-These were found while organising the repository. **No source code was changed to fix them.** They are
-recorded here so you can decide what to do. The one file that *was* edited is
-`analysis/reproduce.sh`, and only its paths changed (see the end of this page).
+These were found while organising the repository and rewriting the documentation. **No source code was
+changed to fix them.** They are recorded here so you can decide what to do. Section E lists what was edited.
 
 ## A. ROS 2 package `ros2_ws/src/hexctl`
 
@@ -45,6 +44,26 @@ Inconsistencies noticed while reading. The PDF was **not** edited:
 - The list of figures uses "Figure 2.4" twice (roll and pitch plots).
 - The simulations used a quadcopter model (PX4 `x500_mono_cam_down`, per `aruco_d.py`). The built vehicle is a hexacopter. The report explains this choice in Section 4.3.
 
-## D. The only change made to existing files
+## D. Found while rewriting the documentation (December 2026)
+
+| # | Observation | What the docs now say |
+|---|-------------|-----------------------|
+| D1 | **Camera model.** The report and the old README say Raspberry Pi Camera Module 3 on CSI. The `camera_info` in both bags gives 640 × 480 with $f_x$ = 930 px, which is a 38° × 29° field of view. The article's Fig. 1 names a Logitech C270 USB webcam. | The C270 flew; the Camera Module 3 was the plan ([hardware](hardware.md#which-camera)). Please confirm. |
+| D2 | **VTOL roll RMS.** The report and old README give 3.79° for the clean VTOL landing. Recomputed from the CSV it is 1.26°. 3.79 is the RMS of `dist_bottom` in the same run. | 1.26° ([simulation](simulation.md#corrections-to-the-report)) |
+| D3 | **Waypoint navigation and RTL.** The old README listed autonomous waypoint navigation as achieved. No published ULog contains MISSION or RTL mode, and report Fig. 5.3 is a position hold. | "Not in any log" ([mission](mission-payload-rtl.md)) |
+| D4 | **Flight dates.** The bags are stamped 26 Aug 2026 by the Pi. The team's records say 28 Aug 2026. The 28 Aug payload videos may show the same session; they have not been matched to a bag. | Both dates given ([field tests](field-tests.md)) |
+| D5 | **Flight B goes below the 2 m hold**, to 1.4 m, then climbs after losing the marker. `hold_release.py` would hold at 2 m. More evidence that the flown version differed (A11). | Stated as unexplained |
+| D6 | **Altitude setpoint flips.** With a single 0.15 m threshold, the altitude target alternates between "0.5 m lower" and the hold height (visible in Fig. S1). Mean descent rate over flight A's final 27 s: 0.05 m/s. | [Landing maths §5](landing-math.md#a-side-effect-the-altitude-setpoint-flips-back-and-forth) |
+| D7 | **Last-known-marker branch descends blind.** In `hold_release.py`, for 0.5–2 s after losing the marker, it keeps descending 0.5 m per tick if more than 2 m above the last estimate, without checking centring. | Documented; no code change |
+| D8 | **Camera QoS.** `aruco_detector.py` subscribes to the camera RELIABLE. A driver that publishes best-effort (`qos_profile_sensor_data`) would not match. | [Software](software.md#topics-and-qos) |
+| D9 | **3D models** in the source media folder (`3D Models/*.zip`) look like third-party downloads (one dated 2023, Indonesian file names, a DS3225 servo rather than the MG996R). | Not used or presented as the project's design |
+| D10 | **Old website images.** `hero.webp`, `hero-sm.webp`, `vehicle-side.webp` and `og-image.jpg` have no matching original photo and look smoothed/upscaled. `landing-flowchart.webp` contains drone clip-art. | Removed. The site now uses only frames and photos traceable to the source media ([media](../media/README.md)) |
+| D11 | **Flight endurance.** The report's 29 min is a paper estimate at 366 W. Measured hover power in log 53 is 443 W, which gives about 24 min to 80 % depth of discharge. Neither is a measured flight time. | Both given as estimates ([hardware](hardware.md#flight-time)) |
+| D12 | **`h_min` in the analysis** uses the vertical half-FOV for both image axes, so it is slightly conservative along the wider axis. | Noted in [landing maths §7](landing-math.md#7-why-the-marker-kept-leaving-the-image) |
+
+## E. Changes made to existing files
+
+No Python or ROS source file was changed. The README, the `README.md` files in the sub-folders, the docs
+in `docs/` and the website were rewritten. The figures and the data were not touched.
 
 `analysis/reproduce.sh`: the paths were changed from the Zenodo layout (`data/simulation`, `code/analysis`) to this repository's layout (`simulation/runs`, `analysis/scripts`). Nothing else changed. Outputs were checked as described in B1.
