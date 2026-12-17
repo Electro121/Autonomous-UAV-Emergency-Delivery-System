@@ -42,6 +42,7 @@ None of these clips has a matching flight log (see [field tests](../docs/field-t
 |---|---|
 | `field-flights.webp`, `flightA-offset.webp`, `flightB-offset.webp`, `log53-height.webp`, `gnss-baro-at-rest.webp`, `threshold-attainment.webp`, `tracking-loss.webp`, `sim-landings.webp` | Article figures in `figures/paper/`, made from the logs by `analysis/` |
 | `sim-heatmap.webp`, `lateral-offset.webp`, `marker-centering.webp`, `sim-multirotor.webp`, `sos-app.webp` | Report figures in `figures/report/` |
+| `hardware-wiring.webp` | Report Fig. 1.2, the hardware wiring diagram (`figures/report/fig1-2_system_architecture.png`), converted to WebP |
 | `payload-endurance.webp`, `payload-range.webp` | Report Figs. 4.3 and 4.4. These are **model curves**, not measurements |
 | `on-marker.webp`, `vehicle-top.webp` | Aircraft photos kept from the previous site: a video frame on the marker, and a top view with two text labels added |
 

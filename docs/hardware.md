@@ -46,14 +46,17 @@ out to be one of the most important numbers in the project; see
 
 ## Power and signal wiring
 
-![Power and signal wiring](../assets/diagrams/power-and-signal-wiring.svg)
+![Hardware wiring diagram from the report](../figures/report/fig1-2_system_architecture.png)
+
+*Report Fig. 1.2. Solid red lines are DC power, dashed green lines are signal and control. The
+downward camera (CSI to the Pi) isn't drawn.*
 
 The 6S pack feeds the power distribution board, which feeds the six ESCs directly. Low-voltage
 electronics are kept off the motor bus: the PM02 supplies the Pixhawk and reports battery voltage
 and current, and a separate 5 V step-down converter supplies the rest. The report's reason for
-this is to avoid brown-outs on the Pi when the motors draw a sudden current spike. I don't have
-a wiring photo, so the diagram follows the report's description. In particular, the report does
-not say where the servo gets its power.
+this is to avoid brown-outs on the Pi when the motors draw a sudden current spike. The 5 V/5 A
+converter also powers the MG996R release servo, and the Pixhawk drives the ESCs through a PWM
+module.
 
 ## Weight and power
 

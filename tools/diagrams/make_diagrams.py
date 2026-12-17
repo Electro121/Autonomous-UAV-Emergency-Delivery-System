@@ -129,7 +129,7 @@ def wiring():
     s.line([(660, 328), (550, 345)], label="GPS port", lx=605, ly=322)
     s.line([(660, 411), (550, 405)], both=True, label="TELEM", lx=605, ly=396)
     s.line([(660, 491), (550, 435)], label="PPM", lx=600, ly=474)
-    s.text(870, 318, "Drawn from the report's description\n(Section 1.3), not from a wiring\nphoto. The servo supply rail is not\ndocumented; check before reuse.", 11.5, "start", color=C["muted"], italic=True)
+    s.text(870, 318, "Simplified from the report's wiring\ndiagram (Fig. 1.2), which is the\nreference. The servo is fed from\nthe 5 V converter.", 11.5, "start", color=C["muted"], italic=True)
     s.add(f'<path d="M870 560 L900 560" stroke="{R}" stroke-width="2.2"/>')
     s.text(910, 560, "power", 12, color=C["muted"])
     s.add(f'<path d="M870 588 L900 588" stroke="{C["ink"]}" stroke-width="1.3"/>')

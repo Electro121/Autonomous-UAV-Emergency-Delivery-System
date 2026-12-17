@@ -1,7 +1,6 @@
 # Autonomous UAV Emergency Delivery System
 
-A marker-guided hexacopter for emergency supply delivery, developed as my Final Year Design
-Project (FYDP) in Bangladesh in 2026. It flies a GPS waypoint mission to the delivery area, finds
+A marker-guided hexacopter for emergency supply delivery, built in Bangladesh in 2026. It flies a GPS waypoint mission to the delivery area, finds
 an ArUco marker on the ground with a downward Raspberry Pi Camera Module 3, centres itself over the
 marker using onboard computer vision, and releases the payload with a servo mechanism. PX4 on a
 Pixhawk 6C does the flight control; ROS 2 Jazzy on a Raspberry Pi 5 does the vision and the
@@ -10,7 +9,7 @@ landing logic.
 This repository has the onboard ROS 2 code, the simulation runs, the published flight logs, the
 scripts that analyse them, and documentation of how the system works and how it performed.
 
-![The hexacopter with the payload container, low over the landing marker](assets/img/photos/payload-low-over-marker.webp)
+![The hexacopter standing on the ArUco landing marker with the blue payload container under its frame](figures/report/fig5-1_hardware_hexacopter.png)
 
 **Project website:** <https://electro121.github.io/Autonomous-UAV-Emergency-Delivery-System/>
 (source: [`index.html`](index.html)).
@@ -27,7 +26,7 @@ limits (below 120 m, within visual line of sight).
 
 ## What it achieved
 
-The requirement evaluation from my FYDP, and where the evidence for each item is:
+The requirement evaluation, and where the evidence for each item is:
 
 | Capability | Status | Evidence in this repository |
 |---|---|---|
@@ -86,6 +85,10 @@ The full derivation, with the frames and the field-of-view limits, is in
 | Links | uXRCE-DDS over UART (TELEM2) to the Pi; SiK telemetry radio; RC receiver (PPM) |
 | Payload release | ESP32 + MG996R servo, commanded by the Pi over USB serial |
 | Landing marker | ArUco `DICT_4X4_50`, 0.5 m × 0.5 m |
+
+![Hardware wiring diagram: power in solid red, signal and control in dashed green](figures/report/fig1-2_system_architecture.png)
+
+*Hardware wiring (report Fig. 1.2). The downward camera, on the Pi's CSI port, isn't drawn.*
 
 Hardware cost: 97,800 BDT ([bill of materials](docs/hardware.md#bill-of-materials-report-table-81)).
 
@@ -152,7 +155,7 @@ LICENSE                  MIT licence for the code
 
 ## Media
 
-All photos and video frames come from my own FYDP recordings of the aircraft. Nothing is
+All photos and video frames come from my own recordings of the aircraft. Nothing is
 generated or stock. [`media/README.md`](media/README.md) lists every file with its source.
 The diagrams are drawn from the code and the report by
 [`tools/diagrams/make_diagrams.py`](tools/diagrams/make_diagrams.py).
@@ -167,8 +170,7 @@ Field: A Log-Based Failure Analysis of a Low-Cost Marker-Guided Landing Hexacopt
 Emergency Delivery*. Its figures are in [`figures/paper/`](figures/paper/). The DOI will be added
 once it's published.
 
-I designed and developed the system as my FYDP. The FYDP report and the article were written
-with my project teammates and co-authors.
+The project report and the article were written with my project teammates and co-authors.
 
 ## Acknowledgements
 

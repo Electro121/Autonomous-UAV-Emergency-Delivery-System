@@ -251,10 +251,10 @@
     of the most important numbers in the project (see <a href="#maths-fov">field of view</a>).
   </p>
 
-  <h3>Power and endurance</h3>
+  <h3>Wiring, power and endurance</h3>
   <figure class="card">
-    <img src="assets/diagrams/power-and-signal-wiring.svg" width="1140" height="660" loading="lazy" alt="Power and signal wiring: 6S battery to distribution board to six ESCs; PM02 to Pixhawk; 5 V converter to the Pi and onboard electronics; CSI camera; signal links between Pixhawk, Pi, ESP32, GNSS, RC receiver and telemetry radio.">
-    <figcaption><strong>Power and signal wiring</strong>, drawn from the report's description (Section 1.3). The servo's supply rail isn't documented there.</figcaption>
+    <a class="fig-link" href="assets/img/hardware-wiring.webp" title="Open the full-size diagram"><img src="assets/img/hardware-wiring.webp" width="1115" height="623" loading="lazy" alt="Hardware wiring diagram from the report: a 10000 mAh 6S battery feeds the power distribution board, which feeds six 40 A BCUBE ESCs and their BCUBE 3508 380 KV motors, a 5 V/5 A step-down converter and the PM02 power module. The converter powers the Raspberry Pi 5 and the MG996R release servo; the PM02 powers the Pixhawk 6C. Signal links: Pi to Pixhawk over UART, Pi to ESP32 over USB serial, ESP32 to servo by PWM, Pixhawk to a PWM module driving the ESCs, M9N GPS over serial UART, SiK telemetry over MAVLink, RC receiver over PPM."></a>
+    <figcaption><strong>Hardware wiring</strong> (report Fig.&nbsp;1.2). Solid red lines are DC power and dashed green lines are signal and control. The downward camera, connected to the Pi over CSI, isn't drawn.</figcaption>
   </figure>
   <p>
     The design estimate in the report was 366&nbsp;W in hover, assuming 2.5&nbsp;A per motor. Log&nbsp;53 gave
