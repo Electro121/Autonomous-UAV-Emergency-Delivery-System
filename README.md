@@ -178,15 +178,6 @@ Field: A Log-Based Failure Analysis of a Low-Cost Marker-Guided Landing Hexacopt
 Emergency Delivery*. Its figures are in [`figures/paper/`](figures/paper/). The DOI will be added
 once it's published.
 
-The project report and the article were written with my project teammates and co-authors.
-
-## Acknowledgements
-
-Built on [PX4](https://px4.io/), [ROS 2](https://docs.ros.org/),
-[Gazebo](https://gazebosim.org/) and [OpenCV](https://opencv.org/). ArUco markers:
-S. Garrido-Jurado et al., *Pattern Recognition* 47(6), 2014. The analysis scripts were written
-with help from a generative AI tool and checked against the original logs.
-
 ## Licence
 
 Code is under the MIT licence ([`LICENSE`](LICENSE)). The data deposit proposes CC BY 4.0 for the
