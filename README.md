@@ -58,10 +58,10 @@ release the payload. PX4's return-to-launch mode brings it home.
 PX4 does all of the flying: estimation, position control and failsafes. During the marker phase
 the Pi only sends position setpoints, ten times a second. Each tick, the landing controller:
 
-1. takes the marker position $\mathbf{t}$ in the camera frame from OpenCV's ArUco pose estimate,
+1. takes the marker position $`\mathbf{t}`$ in the camera frame from OpenCV's ArUco pose estimate,
 2. rotates it into PX4's local NED frame using the camera mount and the aircraft's attitude,
-   $\mathbf{p}_{tag} = \mathbf{p} + R(q)(R_{bc}\mathbf{t} + \mathbf{c})$,
-3. steps the setpoint towards it, $\mathbf{p}^{sp} = \mathbf{p} + \mathrm{clamp}(0.7 \mathbf{e}, \pm 0.8 \text{ m})$,
+   $`\mathbf{p}_{tag} = \mathbf{p} + R(q)(R_{bc}\mathbf{t} + \mathbf{c})`$,
+3. steps the setpoint towards it, $`\mathbf{p}^{sp} = \mathbf{p} + \mathrm{clamp}(0.7 \mathbf{e}, \pm 0.8 \text{ m})`$,
 4. descends 0.5 m only while the horizontal error is under 0.15 m, and stops 2 m above the
    marker to release the payload.
 
@@ -113,20 +113,29 @@ You don't need ROS for this. The log readers are pure Python.
 ```bash
 git clone https://github.com/Electro121/Autonomous-UAV-Emergency-Delivery-System.git
 cd Autonomous-UAV-Emergency-Delivery-System
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r analysis/requirements.txt
-bash analysis/reproduce.sh          # under a minute; writes analysis/work/
+bash analysis/reproduce.sh
 ```
+
+It takes under a minute and writes its results to `analysis/work/`.
 
 To build the ROS 2 package (Ubuntu 24.04, ROS 2 Jazzy):
 
 ```bash
 sudo apt install python3-opencv python3-numpy ros-jazzy-cv-bridge
-mkdir -p ~/hex_ws/src && cp -r ros2_ws/src/hexctl ~/hex_ws/src/
-cd ~/hex_ws/src && git clone https://github.com/PX4/px4_msgs.git   # match your PX4 version
-cd ~/hex_ws && colcon build && source install/setup.bash
+mkdir -p ~/hex_ws/src
+cp -r ros2_ws/src/hexctl ~/hex_ws/src/
+cd ~/hex_ws/src
+git clone https://github.com/PX4/px4_msgs.git
+cd ~/hex_ws
+colcon build
+source install/setup.bash
 ros2 run hexctl aruco_detector.py
 ```
+
+Use the `px4_msgs` branch that matches your PX4 version.
 
 > **Safety.** `hold_release.py` and `takeoff_hold_fix.py` arm the aircraft and switch it to
 > OFFBOARD by themselves. Test with the propellers off first, and fly only with a pilot on the RC
