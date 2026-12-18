@@ -60,8 +60,8 @@ the Pi only sends position setpoints, ten times a second. Each tick, the landing
 
 1. takes the marker position $\mathbf{t}$ in the camera frame from OpenCV's ArUco pose estimate,
 2. rotates it into PX4's local NED frame using the camera mount and the aircraft's attitude,
-   $\mathbf{p}_{tag} = \mathbf{p} + R(q)\,(R_{bc}\mathbf{t} + \mathbf{c})$,
-3. steps the setpoint towards it, $\mathbf{p}^{sp} = \mathbf{p} + \operatorname{clamp}(0.7\,\mathbf{e},\ \pm 0.8\ \text{m})$,
+   $\mathbf{p}_{tag} = \mathbf{p} + R(q)(R_{bc}\mathbf{t} + \mathbf{c})$,
+3. steps the setpoint towards it, $\mathbf{p}^{sp} = \mathbf{p} + \mathrm{clamp}(0.7 \mathbf{e}, \pm 0.8 \text{ m})$,
 4. descends 0.5 m only while the horizontal error is under 0.15 m, and stops 2 m above the
    marker to release the payload.
 

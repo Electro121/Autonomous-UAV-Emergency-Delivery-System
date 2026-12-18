@@ -76,7 +76,9 @@ motor, so the real power draw was about 20 % higher.
 
 With usable energy E and continuous power P, flight time is simply
 
-$$t = \frac{E_{\text{usable}}}{P}, \qquad E_{\text{usable}} = 0.8 \times 22.2\ \text{V} \times 10\ \text{Ah} = 177.6\ \text{Wh}$$
+```math
+t = \frac{E_{\text{usable}}}{P}, \qquad E_{\text{usable}} = 0.8 \times 22.2\ \text{V} \times 10\ \text{Ah} = 177.6\ \text{Wh}
+```
 
 The 80 % depth of discharge is there to protect the LiPo.
 
