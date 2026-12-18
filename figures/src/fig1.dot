@@ -4,7 +4,7 @@ digraph G {
   edge  [color="#6b6b6b", fontname="Inter", fontsize=8, penwidth=0.8, arrowsize=0.6];
 
   marker [label="ArUco marker on the ground\nDICT_4X4_50, 0.5 m × 0.5 m", style="filled", fillcolor="white"];
-  cam [label="Raspberry Pi Camera Module 3, facing down\n640 × 480 stream, 38° × 29° field of view", fillcolor="#fff4ee", color="#eb6834"];
+  cam [label="Logitech C270 HD Webcam, facing down\n640 × 480, 38° × 29° field of view", fillcolor="#fff4ee", color="#eb6834"];
   laptop [label="Laptop: SSH + tmux\n(starts and stops nodes)", fillcolor="white"];
 
   subgraph cluster_pi {
@@ -30,7 +30,7 @@ digraph G {
 
   {rank=same; marker; cam; laptop}
   marker -> cam [style=dashed, label=" image"];
-  cam -> drv [label=" CSI"];
+  cam -> drv [label=" USB"];
   laptop -> mc [style=dashed, label=" Wi-Fi"];
   drv -> det -> land;
   mc -> hold; mc -> land;

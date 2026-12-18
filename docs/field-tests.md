@@ -179,8 +179,8 @@ size was the reason.
 
 <video controls preload="none" poster="../assets/video/field-payload-hover-poster.webp" src="../assets/video/field-payload-hover.mp4" width="640"></video>
 
-The 28 August videos show the payload delivery: the container carried under the frame over the
-marker, and later on the ground at the marker's edge with the aircraft hovering beside it. This is
+The 28 August videos show the payload delivery: the container carried under the frame down towards
+the marker, and later sitting on the marker with the aircraft on the grass beside it. This is
 the field test of the payload delivery mechanism. The bags don't record the release script's
 output, and I haven't matched the videos to a bag by time, so in this repository the evidence for
 the release is the video rather than a log.

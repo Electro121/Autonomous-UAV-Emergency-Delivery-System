@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Autonomous UAV Emergency Delivery System</title>
-<meta name="description" content="My FYDP: a PX4 and ROS 2 hexacopter that flies a GPS mission, finds an ArUco marker with a Raspberry Pi Camera Module 3, centres over it and releases a payload. Architecture, maths, simulation and flight-log results.">
+<meta name="description" content="My FYDP: a PX4 and ROS 2 hexacopter that flies a GPS mission, finds an ArUco marker with a downward Logitech C270 HD Webcam, centres over it and releases a payload. Architecture, maths, simulation and flight-log results.">
 <meta name="theme-color" content="#FCFBF8">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Autonomous UAV Emergency Delivery System">
@@ -77,7 +77,7 @@
   <p class="standfirst">
     For my Final Year Design Project (FYDP) I developed a hexacopter that delivers emergency
     supplies to a marked drop point. It flies a GPS waypoint mission to the area, finds a printed
-    ArUco marker with a downward Raspberry Pi Camera Module&nbsp;3, centres itself over the marker
+    ArUco marker with a downward Logitech C270 HD Webcam, centres itself over the marker
     using onboard computer vision, and releases the payload with a servo mechanism.
   </p>
   <p class="byline">Bangladesh, 2026. PX4 v1.17 on a Pixhawk&nbsp;6C, ROS&nbsp;2 Jazzy on a Raspberry&nbsp;Pi&nbsp;5, OpenCV ArUco, Gazebo.</p>
@@ -148,7 +148,7 @@
     A small UAV can fly over all of that. The difficulty is the last few metres. GPS gets a drone to
     within a few metres of a point, which is not enough to put a package down safely in a small
     clearing. Commercial delivery drones that solve this cost far more than a local clinic or disaster
-    office can pay (the report cites turnkey costs above US$100k).
+    office can pay: turnkey systems often cost more than US$100k.
   </p>
   <p>
     So the goal of my FYDP was a low-cost, open-source system that uses GPS to get close and a
@@ -180,14 +180,14 @@
   </p>
 
   <figure class="card">
-    <img src="assets/diagrams/system-architecture.svg" width="1360" height="700" loading="lazy" alt="System architecture: Raspberry Pi Camera Module 3 over CSI to the Raspberry Pi 5 running ROS 2 nodes, uXRCE-DDS over UART to the Pixhawk 6C running PX4, then ESCs and motors. GNSS, RC receiver and telemetry radio connect to the Pixhawk. An ESP32 drives the payload servo.">
+    <img src="assets/diagrams/system-architecture.svg" width="1360" height="700" loading="lazy" alt="System architecture: Logitech C270 HD Webcam over USB to the Raspberry Pi 5 running ROS 2 nodes, uXRCE-DDS over UART to the Pixhawk 6C running PX4, then ESCs and motors. GNSS, RC receiver and telemetry radio connect to the Pixhawk. An ESP32 drives the payload servo.">
     <figcaption><strong>System architecture.</strong> The Pi and PX4 talk through uXRCE-DDS, so PX4's internal topics appear directly as ROS&nbsp;2 topics. Nothing in my code speaks MAVLink.</figcaption>
   </figure>
 
   <p>The data flow during a delivery:</p>
   <ol>
     <li>QGroundControl uploads the waypoint mission; PX4 flies it using GNSS.</li>
-    <li>Near the drop point, the Camera Module&nbsp;3 images the ground and the detector finds the marker and estimates its position relative to the camera.</li>
+    <li>Near the drop point, the webcam images the ground and the detector finds the marker and estimates its position relative to the camera.</li>
     <li>The landing controller converts that into PX4's local frame using the aircraft's attitude, and sends a position setpoint that moves the aircraft towards the marker.</li>
     <li>When the aircraft is centred, the setpoint steps down; at 2&nbsp;m above the marker the Pi tells the ESP32 to release the payload.</li>
     <li>PX4's return-to-launch mode brings the aircraft home.</li>
@@ -197,7 +197,7 @@
     <table>
       <thead><tr><th>Link</th><th>Physical</th><th>What travels on it</th></tr></thead>
       <tbody>
-        <tr><td>Camera → Pi</td><td>CSI ribbon</td><td>Images; the driver publishes <code>/camera/image_raw</code> and <code>/camera/camera_info</code></td></tr>
+        <tr><td>Camera → Pi</td><td>USB</td><td>Images; the driver publishes <code>/camera/image_raw</code> and <code>/camera/camera_info</code></td></tr>
         <tr><td>Pi ↔ Pixhawk</td><td>UART on TELEM2</td><td>uXRCE-DDS: position, attitude, status out; setpoints and commands in</td></tr>
         <tr><td>Pi → ESP32</td><td>USB serial</td><td>Release command; reply <code>OK RETURNED</code></td></tr>
         <tr><td>Pixhawk ↔ QGroundControl</td><td>SiK telemetry radio</td><td>MAVLink telemetry, missions, mode changes</td></tr>
@@ -231,7 +231,7 @@
         <tr><td>Frame</td><td>Carbon-fibre hexacopter, PX4 airframe 6001 (hexarotor x)</td><td>Six rotors give thrust margin for the payload</td></tr>
         <tr><td>Flight controller</td><td>Pixhawk 6C, PX4 v1.17.0, EKF2</td><td>Mature open-source autopilot with missions, RTL and failsafes</td></tr>
         <tr><td>Companion computer</td><td>Raspberry Pi 5, Ubuntu 24.04, ROS 2 Jazzy</td><td>Enough CPU for real-time marker detection; heatsink and fan stop throttling</td></tr>
-        <tr><td>Camera</td><td>Raspberry Pi Camera Module 3, facing down, CSI</td><td>Direct CSI connection to the Pi; 640&nbsp;×&nbsp;480 stream for detection</td></tr>
+        <tr><td>Camera</td><td>Logitech C270 HD Webcam, facing down, USB</td><td>Low-cost USB webcam that works with standard Linux drivers; 640&nbsp;×&nbsp;480 stream for detection</td></tr>
         <tr><td>Propulsion</td><td>6 × BCUBE 3508 380&nbsp;KV motors, 6 × 40&nbsp;A ESCs, 12-inch propellers</td><td></td></tr>
         <tr><td>Battery</td><td>6S LiPo, 10&nbsp;000&nbsp;mAh, 22.2&nbsp;V nominal (222&nbsp;Wh)</td><td></td></tr>
         <tr><td>Power</td><td>Distribution board, PM02 power module, separate 5&nbsp;V converter</td><td>Keeps the Pi off the motor bus to avoid brown-outs</td></tr>
@@ -244,7 +244,7 @@
 
   <h3>Camera</h3>
   <p>
-    The Camera Module&nbsp;3 looks straight down, with the top of the image towards the nose. The
+    The C270 webcam looks straight down, with the top of the image towards the nose. The
     detector uses a 640&nbsp;×&nbsp;480 stream. Its calibration, recorded in the flight bags, gives
     focal lengths of 930.2 and 933.7&nbsp;px, which means this stream sees 38°&nbsp;×&nbsp;29°. At 2&nbsp;m
     that is a patch of ground only 1.4&nbsp;m&nbsp;×&nbsp;1.0&nbsp;m, so the field of view turned out to be one
@@ -253,8 +253,8 @@
 
   <h3>Wiring, power and endurance</h3>
   <figure class="card">
-    <a class="fig-link" href="assets/img/hardware-wiring.webp" title="Open the full-size diagram"><img src="assets/img/hardware-wiring.webp" width="1115" height="623" loading="lazy" alt="Hardware wiring diagram from the report: a 10000 mAh 6S battery feeds the power distribution board, which feeds six 40 A BCUBE ESCs and their BCUBE 3508 380 KV motors, a 5 V/5 A step-down converter and the PM02 power module. The converter powers the Raspberry Pi 5 and the MG996R release servo; the PM02 powers the Pixhawk 6C. Signal links: Pi to Pixhawk over UART, Pi to ESP32 over USB serial, ESP32 to servo by PWM, Pixhawk to a PWM module driving the ESCs, M9N GPS over serial UART, SiK telemetry over MAVLink, RC receiver over PPM."></a>
-    <figcaption><strong>Hardware wiring</strong> (report Fig.&nbsp;1.2). Solid red lines are DC power and dashed green lines are signal and control. The downward camera, connected to the Pi over CSI, isn't drawn.</figcaption>
+    <a class="fig-link" href="assets/img/hardware-wiring.webp" title="Open the full-size diagram"><img src="assets/img/hardware-wiring.webp" width="1115" height="623" loading="lazy" alt="Hardware wiring diagram: a 10000 mAh 6S battery feeds the power distribution board, which feeds six 40 A BCUBE ESCs and their BCUBE 3508 380 KV motors, a 5 V/5 A step-down converter and the PM02 power module. The converter powers the Raspberry Pi 5 and the MG996R release servo; the PM02 powers the Pixhawk 6C. Signal links: Pi to Pixhawk over UART, Pi to ESP32 over USB serial, ESP32 to servo by PWM, Pixhawk to a PWM module driving the ESCs, M9N GPS over serial UART, SiK telemetry over MAVLink, RC receiver over PPM."></a>
+    <figcaption><strong>Hardware wiring.</strong> Solid red lines are DC power and dashed green lines are signal and control. The downward webcam, plugged into the Pi over USB, isn't drawn.</figcaption>
   </figure>
   <p>
     The design estimate in the report was 366&nbsp;W in hover, assuming 2.5&nbsp;A per motor. Log&nbsp;53 gave
@@ -501,16 +501,16 @@ TRACKING | Drone (-2.60,-0.84,-7.28) ... dist=0.35m ... target_z=-7.35</code></p
   </p>
   <p>
     The payload delivery mechanism worked in the field. The 28&nbsp;August videos show the container
-    carried over the marker and then on the ground at the marker's edge.
+    carried down towards the marker and then sitting on it.
   </p>
   <div class="pair">
     <figure>
-      <img src="assets/img/photos/payload-low-over-marker.webp" width="1600" height="900" loading="lazy" alt="The hexacopter low over the marker with the blue payload container under its frame">
-      <figcaption>Carrying the payload low over the marker.</figcaption>
+      <img src="assets/img/photos/payload-descent-over-marker.webp" width="1600" height="900" loading="lazy" alt="The hexacopter in the air above and beyond the ArUco marker, descending towards it with the blue payload container under its frame">
+      <figcaption>Descending towards the marker with the payload container under the frame.</figcaption>
     </figure>
     <figure>
-      <img src="assets/img/photos/landed-payload-beside-marker.webp" width="1600" height="900" loading="lazy" alt="The blue payload container on the ground at the edge of the marker, with the hexacopter just behind it, propellers spinning">
-      <figcaption>The delivered container at the edge of the marker.</figcaption>
+      <img src="assets/img/photos/payload-on-marker-after-drop.webp" width="1600" height="900" loading="lazy" alt="The blue payload container sitting on the ArUco marker, with the hexacopter on the grass beside it">
+      <figcaption>After the drop: the container on the marker, the aircraft beside it.</figcaption>
     </figure>
   </div>
   <figure class="text-width">
@@ -668,7 +668,7 @@ TRACKING | Drone (-2.60,-0.84,-7.28) ... dist=0.35m ... target_z=-7.35</code></p
   <h2 id="h-lessons">Limitations and lessons</h2>
   <p>The challenges I met in the field were intermittent marker loss, oscillation around the centring threshold, altitude drift and telemetry dropout. What I would change:</p>
   <ol>
-    <li><strong>The field of view decided almost everything.</strong> A wider effective field of view (for example the Camera Module&nbsp;3 Wide, or a sensor mode without cropping), or a small marker nested inside a big one, would keep the marker in view down to the ground.</li>
+    <li><strong>The field of view decided almost everything.</strong> A wider-angle camera, or a small marker nested inside a big one, would keep the marker in view down to the ground.</li>
     <li><strong>One threshold makes the altitude flip.</strong> Add hysteresis, hold altitude when off-centre, and scale the descent rate with the offset.</li>
     <li><strong>GNSS height is a poor reference.</strong> Add a rangefinder, use the barometer, and keep every setpoint relative to a latched home.</li>
     <li><strong>A proportional step on the position setpoint is crude.</strong> Velocity setpoints with a PI law, or PX4's own precision-landing mode, would be better starting points.</li>
@@ -707,7 +707,7 @@ ros2 run hexctl aruco_detector.py</code></pre>
   <p>
     The detector needs OpenCV 4.6 or older, because it uses the legacy ArUco API, and it subscribes
     to the camera with RELIABLE QoS, so set the camera driver to match. The camera driver used on the
-    Pi isn't recorded; a libcamera-based ROS&nbsp;2 node for the Camera Module&nbsp;3 publishing
+    Pi isn't recorded; a ROS&nbsp;2 USB camera node for the C270 (for example <code>usb_cam</code> or <code>v4l2_camera</code>) publishing
     <code>/camera/image_raw</code> and <code>/camera/camera_info</code> at 640&nbsp;×&nbsp;480 will do, after
     calibrating that stream. The PX4 parameters, the bag recording command and a pre-flight checklist
     are on the

@@ -38,8 +38,8 @@ photo "20260704_184300.jpg"     first-flight-field 1200
 # Stills from the 28 Aug marker-flight recordings (4K phone video)
 still "28 Aug/pagla ghora.mp4" 18   hover-payload-over-marker 1920
 still "28 Aug/pagla ghora.mp4" 18   hover-payload-over-marker-sm 960
-still "28 Aug/delete.mp4"      2    landed-payload-beside-marker 1600
-still "28 Aug/delete(1).mp4"   33   payload-low-over-marker 1600
+still "28 Aug/delete.mp4"      3    payload-on-marker-after-drop 1600
+still "28 Aug/delete(1).mp4"   29.5 payload-descent-over-marker 1600
 # Screen recordings
 still "Simulation/Multirotor/Multirotor_Precision_Landing.mp4" 18 sim-gazebo-qgc 1600
 still "GUI/Screencast from 2026-09-02 15-22-36.mp4" 5 gcs-dashboard 1600

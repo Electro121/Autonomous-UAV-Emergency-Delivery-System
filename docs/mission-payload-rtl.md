@@ -79,11 +79,11 @@ weight sensing for that (FR4), but it was not built.
 
 ### What the videos show
 
-![Payload container under the hexacopter, low over the marker](../assets/img/photos/payload-low-over-marker.webp)
+![The hexacopter descending towards the marker with the payload container under its frame](../assets/img/photos/payload-descent-over-marker.webp)
 
-On 28 August the aircraft flew with the blue payload container carried under the frame, over
-the marker. A later clip shows the container on the ground at the edge of the marker, with the
-aircraft still hovering next to it. The payload delivery mechanism worked in the field. The bags
+On 28 August the aircraft flew with the blue payload container carried under the frame, down
+towards the marker. A later clip shows the container sitting on the marker, with the aircraft on
+the grass beside it. The payload delivery mechanism worked in the field. The bags
 don't record the release script's output, so in this repository the evidence is the video, not a
 log.
 

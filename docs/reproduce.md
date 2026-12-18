@@ -96,9 +96,9 @@ cd ~/hex_ws && colcon build && source install/setup.bash
 `apt` line above lists them by hand.
 
 You also need a camera driver that publishes `/camera/image_raw` and `/camera/camera_info` with a
-real calibration, from the Raspberry Pi Camera Module 3 on the CSI port. Which driver I used isn't
-recorded in the repository. A libcamera-based ROS 2 camera node (for example `camera_ros`) is
-one option; check that the libcamera on your OS supports the Pi 5 and the Camera Module 3.
+real calibration, from the Logitech C270 HD Webcam on a USB port. Which driver I used isn't
+recorded in the repository. A ROS 2 USB camera node such as `usb_cam` or `v4l2_camera` is one
+option; set it to 640 × 480.
 Calibrate the 640 × 480 stream with `camera_calibration` and publish the result as
 `camera_info`. Wrong intrinsics give wrong distances.
 

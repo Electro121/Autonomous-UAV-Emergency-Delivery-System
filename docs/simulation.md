@@ -104,7 +104,7 @@ It is worth being clear about why the simulation looked so much better than the 
 
 | | Simulation | Field |
 |---|---|---|
-| Camera | Gazebo rendered camera | Camera Module 3, 640 × 480 stream at 38° × 29°, real lighting and motion |
+| Camera | Gazebo rendered camera | Logitech C270 HD Webcam, 640 × 480 stream at 38° × 29°, real lighting and motion |
 | Height reference | perfect | GNSS height with metres of drift |
 | Airframe | PX4's x500 quadcopter model | 3.8 kg hexacopter |
 | Wind | none, or 15 m/s set in the simulator | real wind, not measured |

@@ -18,8 +18,8 @@ crops, cuts and re-encodes. Nothing is retouched.
 | `first-flight-below.webp` | `20260704_184305.jpg` | Early test flight, from below |
 | `first-flight-field.webp` | `20260704_184300.jpg` | Early test flight on the field |
 | `hover-payload-over-marker.webp`, `-sm` | `28 Aug/pagla ghora.mp4`, frame at 18 s | Aircraft with the payload container, hovering beside the marker |
-| `landed-payload-beside-marker.webp` | `28 Aug/delete.mp4`, frame at 2 s | Payload container on the ground beside the marker |
-| `payload-low-over-marker.webp` | `28 Aug/delete(1).mp4`, frame at 33 s | Aircraft low over the marker with the payload |
+| `payload-on-marker-after-drop.webp` | `28 Aug/delete.mp4`, frame at 3 s | Payload container on the marker, aircraft on the grass beside it |
+| `payload-descent-over-marker.webp` | `28 Aug/delete(1).mp4`, frame at 29.5 s | Aircraft descending towards the marker with the payload container |
 | `sim-gazebo-qgc.webp` | `Simulation/Multirotor/Multirotor_Precision_Landing.mp4`, 18 s | Gazebo and QGroundControl during a simulated landing |
 | `gcs-dashboard.webp` | `GUI/Screencast from 2026-09-02 15-22-36.mp4`, 5 s | A web ground-station dashboard (its source code is not in this repository) |
 

@@ -48,7 +48,7 @@ Inconsistencies noticed while reading. The PDF was **not** edited:
 
 | # | Observation | What the docs now say |
 |---|-------------|-----------------------|
-| D1 | **Camera field of view.** The camera is the Raspberry Pi Camera Module 3. The calibration in the bags is for a 640 × 480 stream with $f_x$ = 930 px, a 38° × 29° field of view. Anyone re-calibrating should check which sensor mode and crop their driver uses, because that sets the field of view. | [Hardware](hardware.md#camera) |
+| D1 | **Camera field of view.** The camera is a Logitech C270 HD Webcam. The calibration in the bags is for its 640 × 480 stream with $f_x$ = 930 px, a 38° × 29° field of view. That narrow view is the main limit on low-altitude tracking; anyone re-calibrating should use the same resolution, because the intrinsics depend on it. | [Hardware](hardware.md#camera) |
 | D2 | **VTOL roll RMS.** The report and old README give 3.79° for the clean VTOL landing. Recomputed from the CSV it is 1.26°. 3.79 is the RMS of `dist_bottom` in the same run. | 1.26° ([simulation](simulation.md#corrections-to-the-report)) |
 | D3 | **Waypoint navigation and RTL logs.** Waypoint navigation was achieved in field testing, but that flight's log is not among the 12 published ULogs (they contain STAB, ALTCTL, POSCTL and OFFBOARD only), and report Fig. 5.3 is a position hold. RTL is requested by the simulation node only. | Stated per capability ([mission](mission-payload-rtl.md)). Adding the waypoint flight log to `data/` would close this. |
 | D4 | **Flight dates.** The bags are stamped 26 Aug 2026 by the Pi. My project records say 28 Aug 2026. The 28 Aug payload videos may show the same session; they have not been matched to a bag. | Both dates given ([field tests](field-tests.md)) |

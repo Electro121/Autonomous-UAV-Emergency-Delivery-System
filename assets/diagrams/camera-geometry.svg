@@ -20,7 +20,7 @@
 <path d="M330 150 A 60 60 0 0 1 344.9 148.1" fill="none" stroke="#1F5AA6" stroke-width="1.2"/>
 <text x="352.0" y="166.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#1F5AA6" text-anchor="middle" dominant-baseline="middle">φ</text>
 <text x="60.0" y="22.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#22262C" text-anchor="start" dominant-baseline="middle">Side view along the narrow (vertical) image axis</text>
-<text x="700.0" y="60.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#22262C" text-anchor="start" dominant-baseline="middle">Camera Module 3, 640 × 480 stream (from /camera/camera_info)</text>
+<text x="700.0" y="60.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#22262C" text-anchor="start" dominant-baseline="middle">Logitech C270 HD Webcam, 640 × 480 (from /camera/camera_info)</text>
 <text x="700.0" y="96.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#5E6570" text-anchor="start" dominant-baseline="middle">image</text>
 <text x="850.0" y="96.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#22262C" text-anchor="start" dominant-baseline="middle">640 × 480 px,  f_x ≈ 930 px,  f_y ≈ 934 px</text>
 <text x="700.0" y="124.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#5E6570" text-anchor="start" dominant-baseline="middle">field of view</text>

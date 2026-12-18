@@ -13,7 +13,7 @@ PX4 logs, and the camera calibration recorded in the ROS 2 bags.
 | Frame | Carbon-fibre hexacopter frame | PX4 airframe "Generic Hexarotor x geometry" (6001) |
 | Flight controller | Pixhawk 6C | PX4 v1.17.0, EKF2 estimator (from the ULog headers) |
 | Companion computer | Raspberry Pi 5 | Aluminium heatsink and fan, so it does not throttle during long tracking runs |
-| Camera | Raspberry Pi Camera Module 3 | Facing down, on the Pi's CSI port; 640 × 480 stream for detection |
+| Camera | Logitech C270 HD Webcam | Facing down, plugged into the Pi over USB; 640 × 480 stream for detection |
 | Motors | 6 × BCUBE 3508, 380 KV | |
 | ESCs | 6 × 40 A | |
 | Propellers | 12-inch | |
@@ -28,8 +28,8 @@ PX4 logs, and the camera calibration recorded in the ROS 2 bags.
 
 ### Camera
 
-The marker camera is a **Raspberry Pi Camera Module 3**. It faces straight down, with the top of
-the image towards the aircraft's nose, and connects to the Pi 5's CSI port. The detector runs on a
+The marker camera is a **Logitech C270 HD Webcam**. It faces straight down, with the top of
+the image towards the aircraft's nose, and plugs into one of the Pi 5's USB ports. The detector runs on a
 640 × 480 stream. The calibration it used is stored in the `camera_info` messages of both flight
 bags:
 
@@ -48,8 +48,8 @@ out to be one of the most important numbers in the project; see
 
 ![Hardware wiring diagram from the report](../figures/report/fig1-2_system_architecture.png)
 
-*Report Fig. 1.2. Solid red lines are DC power, dashed green lines are signal and control. The
-downward camera (CSI to the Pi) isn't drawn.*
+*Solid red lines are DC power, dashed green lines are signal and control. The downward webcam
+(USB to the Pi) isn't drawn.*
 
 The 6S pack feeds the power distribution board, which feeds the six ESCs directly. Low-voltage
 electronics are kept off the motor bus: the PM02 supplies the Pixhawk and reports battery voltage
@@ -116,7 +116,7 @@ recorded in the logs.
 | Propellers | 6 pairs | 7,000 |
 | Other accessories (hexacopter set) | — | 7,000 |
 | Remote controller | 1 | 4,800 |
-| RPi Camera Module 3 | 1 | 2,500 |
+| Logitech C270 HD Webcam | 1 | 2,500 |
 | AC charger | 1 | 3,500 |
 | LiPo battery | 1 | 12,000 |
 | Raspberry Pi 5 | 1 | 8,000 |

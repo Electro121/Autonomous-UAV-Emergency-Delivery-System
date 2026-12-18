@@ -49,7 +49,7 @@ against PX4 SITL and Gazebo first, and only then on the Pi.
 | Link | Physical layer | Protocol | Carries |
 |---|---|---|---|
 | Pi ↔ Pixhawk | UART on TELEM2 | uXRCE-DDS (PX4's DDS client ↔ `MicroXRCEAgent` on the Pi) | PX4 uORB topics as ROS 2 topics: `/fmu/out/*` (state) and `/fmu/in/*` (commands) |
-| Camera → Pi | CSI ribbon | a ROS 2 camera driver (which one was not recorded) | `/camera/image_raw`, `/camera/camera_info` |
+| Camera → Pi | USB | a ROS 2 camera driver (which one was not recorded) | `/camera/image_raw`, `/camera/camera_info` |
 | Pi → ESP32 | USB serial | Plain serial command, reply `OK RETURNED` | The release command |
 | ESP32 → servo | PWM | — | Latch position |
 | Pixhawk ↔ QGroundControl | SiK telemetry radio | MAVLink | Telemetry, mode changes, mission upload |
@@ -93,7 +93,7 @@ everywhere in these docs and on the website:
    logs say the most about this step, including where it struggled.
 6. **Hold and release** *(field-tested)*. At 2 m above the marker the controller stops
    descending, holds, and runs the release script once. My videos from 28 August show the payload
-   carried over the marker and then on the ground beside it.
+   carried down towards the marker and then sitting on it.
 7. **Return to launch** *(simulation)*. PX4's own RTL mode. The simulation node requests it
    automatically after delivery; the field node leaves it to the pilot or PX4's failsafes.
 

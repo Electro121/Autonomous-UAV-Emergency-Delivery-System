@@ -26,13 +26,13 @@ This is the requirement evaluation from my FYDP, with the evidence for each line
 
 ### 1. The camera's field of view decided almost everything
 
-The 640 × 480 detection stream from the Camera Module 3 sees 38° × 29°. At 2 m that is a 1.4 m × 1.0 m patch of ground, for a 0.5 m
+The 640 × 480 detection stream from the C270 webcam sees 38° × 29°. At 2 m that is a 1.4 m × 1.0 m patch of ground, for a 0.5 m
 marker. Any offset of more than about 0.25 m, or any rotation of the marker in the image, pushes
-a corner off the edge. Every low-altitude tracking loss I looked at was a corner leaving the
-image, not a failed detection.
+a corner off the edge. Seven of the eight tracking losses below 4.5 m had a corner within 10 px of the
+image edge, so the marker left the picture; the detector didn't fail.
 ([landing maths, section 7](landing-math.md#7-why-the-marker-kept-leaving-the-image))
 
-**What I'd change:** a wider effective field of view (for example the Camera Module 3 Wide), and
+**What I'd change:** a wider-angle camera, calibrated, and
 a nested marker: a small marker inside a big one, so something is always in view.
 
 ### 2. A single threshold makes the altitude bang-bang
