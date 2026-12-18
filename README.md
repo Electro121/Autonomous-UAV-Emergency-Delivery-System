@@ -12,7 +12,6 @@ scripts that analyse them, and documentation of how the system works and how it 
 ![The hexacopter standing on the ArUco landing marker with the blue payload container under its frame](figures/report/fig5-1_hardware_hexacopter.png)
 
 **Project website:** <https://electro121.github.io/Autonomous-UAV-Emergency-Delivery-System/>
-(source: [`index.html`](index.html)).
 
 ## Why
 
