@@ -13,16 +13,6 @@ scripts that analyse them, and documentation of how the system works and how it 
 
 **Project website:** <https://electro121.github.io/Autonomous-UAV-Emergency-Delivery-System/>
 
-## Why
-
-In Bangladesh's low-lying delta, floods cut off rural communities every monsoon; the 2024 floods
-affected an estimated 5.8 million people. Boats and road convoys are slow when
-roads and bridges are gone. A UAV can fly over the water, but GPS alone puts it within a few
-metres of the target, which isn't good enough for a small clearing. The idea of this project is to
-add a printed marker at the drop point and let the aircraft line itself up on it with a camera,
-using low-cost, open-source parts (97,800 BDT of hardware) and staying within Bangladesh's CAAB
-limits (below 120 m, within visual line of sight).
-
 ## What it achieved
 
 The requirement evaluation, and where the evidence for each item is:
